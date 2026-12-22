@@ -1,39 +1,42 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { COPY } from "@/lib/site";
 
-const START_HREF = "/start";
-
-// Small fixed "Start" button, top-right. Hidden while the hero is on screen,
-// fades in once the visitor scrolls past it — same CTA, always reachable
-// without scrolling back up. IntersectionObserver on #top (the hero section)
-// toggles it both ways.
+// The one always-reachable CTA. Hidden while the hero or the closing CTA is on
+// screen (both have their own button). On phones it's a full-width bar at the
+// bottom, under the thumb and off the text; on desktop, a small top-right pill.
 export function StickyStartButton() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const hero = document.getElementById("top");
-    if (!hero) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting),
-      { threshold: 0 },
-    );
-    observer.observe(hero);
+    const targets = ["top", "contact"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const onScreen = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) onScreen.add(e.target);
+        else onScreen.delete(e.target);
+      }
+      setVisible(onScreen.size === 0);
+    });
+    targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   return (
     <a
-      href={START_HREF}
+      href="/start"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className="press fixed right-5 top-5 z-50 flex h-8 items-center rounded-sm border border-line/60 bg-ink/90 px-3.5 text-[13px] text-bg shadow-sm backdrop-blur-sm transition-opacity duration-[250ms] hover:bg-ink md:right-8 md:top-6"
-      style={{
-        opacity: visible ? 1 : 0,
-        pointerEvents: visible ? "auto" : "none",
-      }}
+      className={`press fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 items-center justify-center bg-ink text-sm font-semibold text-bg shadow-sm transition-[opacity,transform] duration-200 ease-out-expo md:inset-x-auto md:bottom-auto md:right-8 md:top-6 md:h-10 md:px-5 ${
+        visible
+          ? "opacity-100"
+          : "pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0"
+      }`}
     >
-      Start
+      {COPY.hero.cta}
     </a>
   );
 }

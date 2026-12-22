@@ -15,7 +15,6 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Pricing } from "@/components/sections/Pricing";
 import { Seo } from "@/components/sections/Seo";
 import { Services } from "@/components/sections/Services";
-import { WorkNote } from "@/components/sections/WorkNote";
 import vilasChatFacts from "@/content/chat/vilas.json";
 import { listClientSites } from "@/lib/clientSites";
 import { SITE } from "@/lib/site";
@@ -34,16 +33,16 @@ export default async function Home() {
       <main>
         <Hero />
         <Marquee />
-        <Services />
-        <ClientSites sites={clientSites} />
-        <WorkNote />
+        {/* proof first, then price */}
         <Gallery />
+        <ClientSites sites={clientSites} />
+        <Services />
         <HowItWorks />
         <DoTheMath />
         <Pricing />
         <Seo />
-        <About />
         <Faq />
+        <About />
         <section id="assistant" className="px-6 pb-24 md:px-10 md:pb-40">
           <div className="mx-auto max-w-3xl">
             <p className="mb-4 text-sm text-muted">Ask us anything.</p>

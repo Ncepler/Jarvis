@@ -7,7 +7,13 @@ import { GiftBoxDemo } from "@/components/addons/GiftBoxDemo";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { useCanHover } from "@/lib/hooks";
-import { ADDONS, priceLabel, WAIVER_NAMES, type Addon } from "@/lib/pricing";
+import {
+  ADDONS,
+  priceLabel,
+  TIERS,
+  WAIVER_NAMES,
+  type Addon,
+} from "@/lib/pricing";
 import { COPY } from "@/lib/site";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -16,20 +22,29 @@ const PATHS = [
   {
     key: "basic",
     title: "Basic",
-    price: "$300 + $50/month",
+    price: `$${TIERS.basic.build}`,
+    monthly: `to build, then $${TIERS.basic.monthly}/month`,
     copy: COPY.services.paths.basic,
+    href: "/start?tier=basic",
+    cta: "Start with Basic",
   },
   {
     key: "premium",
     title: "Premium",
-    price: "$500 + $80/month",
+    price: `$${TIERS.premium.build}`,
+    monthly: `to build, then $${TIERS.premium.monthly}/month`,
     copy: COPY.services.paths.premium,
+    href: "/start?tier=premium",
+    cta: "Start with Premium",
   },
   {
     key: "custom",
     title: "Custom",
-    price: "let's talk",
+    price: "Let's talk",
+    monthly: "priced to what you need",
     copy: COPY.services.paths.custom,
+    href: "/start",
+    cta: "Tell us what you need",
   },
 ] as const;
 
@@ -43,73 +58,36 @@ function scrollToAssistant() {
     ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 
-function PathCard({ path, n }: { path: (typeof PATHS)[number]; n: number }) {
-  const reduced = useReducedMotion();
-  const canHover = useCanHover();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.7 });
-  const [hovered, setHovered] = useState(false);
-  // mobile has no hover: cards open as they scroll into view, tap overrides
-  const [tapped, setTapped] = useState<boolean | null>(null);
-
-  const expanded = canHover ? hovered : (tapped ?? inView);
+// Price, what it is and the button are all visible without hovering: this is
+// where a visitor decides, so nothing they need is hidden.
+function PathCard({ path }: { path: (typeof PATHS)[number] }) {
+  const featured = path.key === "premium";
 
   return (
-    <motion.div
-      ref={ref}
-      className="relative border border-line p-8"
-      onHoverStart={() => canHover && setHovered(true)}
-      onHoverEnd={() => canHover && setHovered(false)}
+    <div
+      className={`flex h-full flex-col border p-8 ${
+        featured ? "border-accent bg-surface" : "border-line"
+      }`}
     >
-      <span
-        aria-hidden="true"
-        className="block font-display text-5xl leading-none text-muted/40 tabular-nums"
+      <h3 className="text-lg">{path.title}</h3>
+      <p className="mt-4 font-display text-3xl leading-none tabular-nums">
+        {path.price}
+      </p>
+      <p className="mt-3 text-sm text-muted">{path.monthly}</p>
+      <p className="mb-8 mt-6 text-sm leading-relaxed text-muted">
+        {path.copy}
+      </p>
+      <a
+        href={path.href}
+        className={`press mt-auto flex min-h-12 items-center justify-center border px-5 text-sm font-semibold transition-colors duration-200 ${
+          featured
+            ? "border-accent bg-accent text-surface hover:bg-accent/90"
+            : "border-ink hover:bg-ink hover:text-surface"
+        }`}
       >
-        0{n}
-      </span>
-
-      <button
-        type="button"
-        aria-expanded={expanded}
-        className="mt-6 flex w-full items-baseline justify-between gap-4 text-left"
-        onClick={() => !canHover && setTapped((t) => !(t ?? inView))}
-        onFocus={() => canHover && setHovered(true)}
-        onBlur={() => canHover && setHovered(false)}
-      >
-        <span className="text-lg">{path.title}</span>
-        <span className="shrink-0 text-sm text-accent">{path.price}</span>
-      </button>
-
-      <motion.div
-        className="overflow-hidden"
-        initial={false}
-        animate={{ height: expanded ? "auto" : 0 }}
-        transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE }}
-      >
-        {/* content fades in well after the card opens — the delay is the trick */}
-        <motion.div
-          className="pt-6"
-          initial={false}
-          animate={{ opacity: expanded ? 1 : 0 }}
-          transition={{
-            duration: reduced ? 0.15 : 0.4,
-            delay: expanded && !reduced ? 0.75 : 0,
-            ease: EASE,
-          }}
-        >
-          <p className="max-w-xs text-sm leading-relaxed text-muted">
-            {path.copy}
-          </p>
-          <a
-            href="/start"
-            tabIndex={expanded ? 0 : -1}
-            className="mt-8 inline-block text-sm transition-colors duration-200 hover:text-accent"
-          >
-            Start a project →
-          </a>
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        {path.cta}
+      </a>
+    </div>
   );
 }
 
@@ -232,10 +210,10 @@ export function Services() {
         <Reveal delay={0.1}>
           <p className="mt-6 max-w-md text-muted">{COPY.services.bridge}</p>
         </Reveal>
-        <div className="mt-16 grid items-start gap-6 md:grid-cols-3">
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
           {PATHS.map((path, i) => (
-            <Reveal key={path.key} delay={i * 0.09}>
-              <PathCard path={path} n={i + 1} />
+            <Reveal key={path.key} delay={i * 0.07} className="h-full">
+              <PathCard path={path} />
             </Reveal>
           ))}
         </div>

@@ -56,6 +56,10 @@ export const COPY = {
     pricing: { a: "Pricing.", b: "No surprises later." },
   },
   hero: {
+    what: "Websites for local businesses, from $300 + $50/month.",
+    terms: "Half up front. The rest when you're happy with it.",
+    cta: "Start a project",
+    work: "See the work",
     positioning: "A website that looks expensive. It wasn't.",
     outcome:
       "People Google you before they hire you. What they find decides who gets the call.",
@@ -98,10 +102,6 @@ export const COPY = {
     cta: "Start a project",
     jsOff: "Miss one $300 customer a month and that's $3,600 a year.",
   },
-  // Small note near the work section — sets expectations before anyone
-  // starts dragging through the gallery.
-  workNote:
-    "You fill out a short intake, we build, you review, it ships.",
   // "Out in the world" — real client sites, replacing the old before/after
   // section. Data comes from the client_sites table (lib/clientSites.ts);
   // this is just the section's fixed copy.
@@ -152,7 +152,7 @@ export const COPY = {
     },
     closing:
       "Local SEO isn't instant. Most of this takes three to six months to show up in rankings. Anyone promising you page one next week is lying.",
-    cta: "Get started",
+    cta: "Start a project",
     contactCta: "Have any questions? Email us",
   },
   // The attribute-first choice on /start (before any price is shown). The

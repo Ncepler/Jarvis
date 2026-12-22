@@ -29,6 +29,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SITE } from "@/lib/site";
+import { HeroActions } from "./HeroActions";
 
 // 16 rows, columns scaled to hold the original 12:7 ratio (round(16*12/7) =
 // 27) — desktop only; mobile/reduced-motion never mount this grid at all.
@@ -447,27 +448,22 @@ export function FracturedHero() {
       {/* Mobile: real, reflowing text — no canvas bake, no WebGL, nothing
           that can crop against an aspect ratio. Present via CSS breakpoint
           (matches MOBILE_QUERY's 767px) so it's there from first paint. */}
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-6 text-center md:hidden">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-bg px-6 text-center md:hidden">
         <p
+          className="text-ink"
           style={{
             fontFamily: "var(--font-wordmark)",
             fontWeight: 500,
             fontSize: "clamp(2.25rem, 11vw, 3.5rem)",
             lineHeight: 1,
-            color: CREAM,
           }}
         >
           {wordmark}
         </p>
-        <p
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "clamp(0.75rem, 3vw, 0.95rem)",
-            color: "rgba(237, 231, 218, 0.65)",
-          }}
-        >
+        <p className="max-w-xs text-lg leading-snug text-muted">
           {SITE.tagline}
         </p>
+        <HeroActions className="mt-4" />
       </div>
 
       {/* Desktop: the fractured grid, or its reduced-motion static fallback. */}

@@ -1,4 +1,18 @@
-# HANDOFF — updated 2026-10-06 (chat add-on finished + mobile toggle fix)
+# HANDOFF — updated 2026-12-22 (homepage conversion pass)
+
+## Homepage conversion pass (on the branch, not on main)
+- Fixed: every SectionHeading and the closing CTA headline stayed hidden
+  (`whileInView` sat on the span clipped by its own mask). Observe the h2.
+  `main` still has this bug.
+- Hero has price line + "Start a project" / "See the work" (HeroActions.tsx).
+  Phone hero is now bone, not dark.
+- Order: Marquee → Gallery → ClientSites → Services → HowItWorks → Math →
+  Pricing → SEO → FAQ → About → chat → closing. WorkNote removed.
+- Tier cards show everything (no hover reveal) and link /start?tier=…
+- Phone gallery: all strips labelled, in colour. Sticky CTA is a bottom bar.
+- Verified: tsc, lint, build, Playwright screenshots. NOT verified: real
+  phone, ClientSites (no Supabase env here).
+- Next: shorten /start step 1 (email, two choices, 7 more fields).
 
 ## Current state
 - **Fixed a real mobile bug in `VilasDemoBar`'s tier toggle**

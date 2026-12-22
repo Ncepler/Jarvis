@@ -1,5 +1,5 @@
 import { Reveal } from "@/components/Reveal";
-import { COPY } from "@/lib/site";
+import { COPY, SITE } from "@/lib/site";
 
 // "Getting found on Google" — sits right after pricing, since the monthly
 // fee is what funds this work. Two equal-weight groups (launch setup vs.
@@ -62,8 +62,8 @@ export function Seo() {
               {COPY.seo.cta} →
             </a>
             <a
-              href="mailto:hello.vilasstudio@gmail.com"
-              className="inline-block border border-accent bg-accent px-6 py-3 text-sm text-white transition-colors duration-200 hover:bg-accent/90"
+              href={`mailto:${SITE.email}`}
+              className="press inline-block border border-line px-6 py-3 text-sm text-ink transition-colors duration-200 hover:border-ink"
             >
               {COPY.seo.contactCta}
             </a>

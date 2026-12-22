@@ -4,6 +4,11 @@ import { motion, useReducedMotion } from "motion/react";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+const LINE = {
+  hidden: { y: "115%" },
+  shown: { y: 0, transition: { duration: 0.7, ease: EASE } },
+};
+
 // Two-line oversized section header (Axel-style: a bright lead line over a
 // muted second line). Each line sits in an overflow-hidden mask and slides up
 // from below as it scrolls into view — the quiet, repeated motion beat that
@@ -23,27 +28,6 @@ export function SectionHeading({
 }) {
   const reduced = useReducedMotion();
 
-  const Line = ({ text, muted, i }: { text: string; muted?: boolean; i: number }) => {
-    if (reduced) {
-      return (
-        <span className={`block ${muted ? "text-muted" : ""}`}>{text}</span>
-      );
-    }
-    return (
-      <span className="block overflow-hidden pb-[0.08em]">
-        <motion.span
-          className={`block ${muted ? "text-muted" : ""}`}
-          initial={{ y: "115%" }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={{ duration: 0.85, ease: EASE, delay: 0.05 + i * 0.08 }}
-        >
-          {text}
-        </motion.span>
-      </span>
-    );
-  };
-
   return (
     <div className={className}>
       {eyebrow && (
@@ -57,10 +41,26 @@ export function SectionHeading({
           {eyebrow}
         </motion.span>
       )}
-      <h2 className="font-display text-title leading-[1.02]">
-        <Line text={a} i={0} />
-        <Line text={b} muted i={1} />
-      </h2>
+      {/* The h2 is what gets observed. The spans start fully clipped by their
+          masks, so an observer on them would never fire. */}
+      <motion.h2
+        className="font-display text-title leading-[1.02]"
+        initial={reduced ? false : "hidden"}
+        whileInView="shown"
+        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+        transition={{ staggerChildren: 0.08 }}
+      >
+        {[a, b].map((text, i) => (
+          <span key={text} className="block overflow-hidden pb-[0.08em]">
+            <motion.span
+              className={`block ${i ? "text-muted" : ""}`}
+              variants={LINE}
+            >
+              {text}
+            </motion.span>
+          </span>
+        ))}
+      </motion.h2>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { SITE } from "@/lib/site";
+import { HeroActions } from "./HeroActions";
 import { FracturedHero } from "./FracturedHero";
 
 // The hero is a fractured 3D tile grid (12x7 thin slab boxes) baked with a
@@ -19,6 +20,11 @@ export function Hero() {
       <h1 className="sr-only">{`${SITE.brand.toUpperCase()}${dotted}`}</h1>
       <p className="sr-only">{SITE.tagline}</p>
       <FracturedHero />
+      {/* Desktop: pinned over the foot of the tile grid. On phones the same
+          block sits inside the text stack in FracturedHero. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-10 hidden justify-center px-6 md:flex">
+        <HeroActions className="pointer-events-auto" />
+      </div>
     </section>
   );
 }

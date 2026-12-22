@@ -89,6 +89,9 @@ export function IntakeForm({ hasBackend }: { hasBackend: boolean }) {
         usingTemplate: "yes",
         templateChoice: wanted,
       }));
+    } else if (wantedTier) {
+      // the homepage price cards link here with a tier and no style
+      setDraft((d) => ({ ...d, tier: wantedTier }));
     }
     setHydrated(true);
   }, []);
