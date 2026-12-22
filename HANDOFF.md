@@ -28,11 +28,11 @@
 - Verified in Chromium at 1440 and 390, plus reduced motion. NOT verified:
   real phone or Safari scroll smoothness. Noah has not approved main.
 
-## Client sites section (branch only)
+## Client sites section (on main since 2026-12-22, with the whole revamp)
 - Kopp hotel slider (`components/kopp/`, `sections/ClientSites.tsx`) replaces
   InfiniteMenu; gl-matrix removed.
-- Preview deployments have no Supabase env vars, so the section (and /start
-  saving) is absent there. Enable both vars for Preview in Vercel.
+- Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so the section
+  (and /start saving) is absent on preview deployments.
 - Layout checked with stand-in images only. Jonah Shapiro Magic's capture is
   18 KB and may be blank; NextGenRest and SporesRUs have no description.
 
