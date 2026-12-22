@@ -64,18 +64,6 @@ export const COPY = {
     outcome:
       "People Google you before they hire you. What they find decides who gets the call.",
   },
-  // The niches we build for, fed into the looping service marquee under the
-  // hero. Plain nouns, no claims.
-  marquee: [
-    "Florists",
-    "Landscapers",
-    "Power washing",
-    "Lawn care",
-    "Bakeries",
-    "Barbershops",
-    "Contractors",
-    "Auto body",
-  ],
   // "Do the math" ROI beat (the section before #why). The interactive
   // calculator runs on the visitor's OWN numbers — opportunity cost, never a
   // promise of returns, and never weighed against what the site costs (that
@@ -115,15 +103,31 @@ export const COPY = {
   // justify a purchase to themselves, and a tier with no obvious reason loses
   // to the extremes either side of it.
   pricing: {
-    recap:
-      "Basic — $300 + $50/month · Premium — $500 + $80/month · Custom — let's talk.",
-    addons:
-      "Add-ons are priced on top of either tier. Each one is labeled one-time, monthly, or both. Premium waives one add-on's build fee. Any monthly still applies.",
-    body: [
-      "Half up front, half when you approve the site. We send invoices through Stripe — you pay by card. The monthly starts the day your site goes live.",
-      "The build fee is the site itself — design, build, copy, photos, launch. One time, done.",
-      "The monthly covers hosting, your domain, content updates when you need them, and the SEO work below. Sites that get left alone stop showing up on Google. This keeps yours from doing that. If a payment lapses, the site pauses until it's caught up. Nothing gets deleted, and your content and domain are safe.",
-      "Pay for the year up front and get two months free. Annual payments don't auto-renew — we invoice you before year two.",
+    rows: [
+      {
+        term: "The build fee",
+        body: "The site itself: design, build, copy, photos, launch. One time, done.",
+      },
+      {
+        term: "The monthly",
+        body: "Hosting, your domain, content updates when you need them, and the SEO work below. Sites that get left alone stop showing up on Google. This keeps yours from doing that.",
+      },
+      {
+        term: "How you pay",
+        body: "Half up front, half when you approve the site. We send invoices through Stripe and you pay by card. The monthly starts the day your site goes live.",
+      },
+      {
+        term: "Add-ons",
+        body: "Priced on top of either tier, each labeled one-time, monthly, or both. Premium waives one add-on's build fee. Any monthly still applies.",
+      },
+      {
+        term: "Pay yearly",
+        body: "Pay for the year up front and get two months free. Annual payments don't auto-renew. We invoice you before year two.",
+      },
+      {
+        term: "If a payment lapses",
+        body: "The site pauses until it's caught up. Nothing gets deleted, and your content and domain are safe.",
+      },
     ],
   },
   // "Getting found on Google" — sits right after pricing, since the monthly

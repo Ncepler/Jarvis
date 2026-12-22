@@ -9,7 +9,7 @@ export function HowItWorks() {
   return (
     <section
       id="process"
-      className="border-t border-line px-6 py-24 md:px-10 md:py-40"
+      className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading
@@ -17,16 +17,21 @@ export function HowItWorks() {
           a={COPY.headings.process.a}
           b={COPY.headings.process.b}
         />
-        <ol className="mt-16 max-w-3xl">
+        <ol className="mt-14 grid gap-x-6 lg:grid-cols-5">
           {COPY.howItWorks.steps.map((step, i) => (
-            <Reveal key={step} delay={Math.min(i * 0.06, 0.3)}>
-              <li className="flex items-baseline gap-6 border-b border-line py-7 md:gap-10">
-                <span className="shrink-0 font-display text-4xl leading-none text-muted/40 tabular-nums md:text-5xl">
+            <li key={step} className="border-t border-ink">
+              <Reveal
+                delay={i * 0.06}
+                className="flex items-baseline gap-6 py-6 lg:block"
+              >
+                <span className="shrink-0 font-display text-4xl leading-none text-accent tabular-nums lg:block">
                   0{i + 1}
                 </span>
-                <span className="text-lg md:text-xl">{step}</span>
-              </li>
-            </Reveal>
+                <span className="text-lg leading-snug lg:mt-5 lg:block lg:text-base">
+                  {step}
+                </span>
+              </Reveal>
+            </li>
           ))}
         </ol>
       </div>

@@ -9,7 +9,7 @@ const BLOCKS = [COPY.about.who, COPY.about.how, COPY.about.what] as const;
 
 export function About() {
   return (
-    <section id="about" className="border-t border-line px-6 py-24 md:px-10 md:py-40">
+    <section id="about" className="border-t border-line px-6 py-24 md:px-10 md:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="About"

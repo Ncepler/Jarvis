@@ -2,9 +2,11 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { ChatAssistant } from "@/components/ChatAssistant";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
-import { COPY } from "@/lib/site";
+import vilasChatFacts from "@/content/chat/vilas.json";
+import { COPY, SITE } from "@/lib/site";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -72,15 +74,27 @@ export function Faq() {
   return (
     <section
       id="faq"
-      className="border-t border-line px-6 py-24 md:px-10 md:py-40"
+      className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow={COPY.faq.title}
-          a={COPY.headings.faq.a}
-          b={COPY.headings.faq.b}
-        />
-        <div className="mt-16 max-w-3xl">
+      <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[1fr_1.3fr] md:gap-16">
+        <div>
+          <SectionHeading
+            eyebrow={COPY.faq.title}
+            a={COPY.headings.faq.a}
+            b={COPY.headings.faq.b}
+          />
+          <div id="assistant" className="mt-10 scroll-mt-24">
+            <p className="mb-4 text-sm text-muted">Ask us anything else.</p>
+            <ChatAssistant
+              mode="inline"
+              siteSlug={vilasChatFacts.siteSlug}
+              businessName={SITE.name}
+              title="Vilas assistant"
+              phone={vilasChatFacts.phone}
+            />
+          </div>
+        </div>
+        <div className="border-t border-line">
           {COPY.faq.items.map((item, i) => (
             <Reveal key={item.q} delay={Math.min(i * 0.05, 0.25)}>
               <Item

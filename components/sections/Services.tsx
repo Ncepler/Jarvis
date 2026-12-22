@@ -199,7 +199,7 @@ export function Services() {
   return (
     <section
       id="services"
-      className="border-t border-line px-6 py-24 md:px-10 md:py-40"
+      className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading

@@ -430,7 +430,7 @@ export function FracturedHero() {
 
   return (
     <div
-      className="relative h-svh w-full touch-pan-y overflow-hidden"
+      className="relative h-[82svh] min-h-[560px] w-full touch-pan-y overflow-hidden"
       style={{ backgroundColor: SCENE_BG }}
       onPointerMove={() => {
         activeRef.current = true;

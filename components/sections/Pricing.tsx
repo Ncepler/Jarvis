@@ -2,43 +2,35 @@ import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
 
-// Recap line + explainer paragraphs — no tier cards here (those live in the
-// "Three ways in" Services section near the top). This section is the
-// fine-print counterpart: what the money actually covers.
+// The fine print behind the three price cards: what the money covers, as
+// rows you can scan. The prices themselves live on the cards.
 export function Pricing() {
   return (
     <section
       id="pricing"
-      className="border-t border-line px-6 py-24 md:px-10 md:py-40"
+      className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.3fr] md:gap-16">
         <SectionHeading
           eyebrow="Pricing"
           a={COPY.headings.pricing.a}
           b={COPY.headings.pricing.b}
+          className="md:sticky md:top-24 md:self-start"
         />
 
         <Reveal delay={0.08}>
-          <p className="mt-16 max-w-2xl text-lg leading-relaxed text-ink">
-            {COPY.pricing.recap}
-          </p>
+          <dl className="border-t border-line">
+            {COPY.pricing.rows.map((row) => (
+              <div
+                key={row.term}
+                className="grid gap-2 border-b border-line py-6 sm:grid-cols-[11rem_1fr] sm:gap-6"
+              >
+                <dt className="font-semibold">{row.term}</dt>
+                <dd className="leading-relaxed text-muted">{row.body}</dd>
+              </div>
+            ))}
+          </dl>
         </Reveal>
-
-        <Reveal delay={0.1}>
-          <p className="mt-16 max-w-2xl text-lg leading-relaxed text-ink">
-            {COPY.pricing.addons}
-          </p>
-        </Reveal>
-
-        <div className="mt-8 max-w-2xl">
-          {COPY.pricing.body.map((p, i) => (
-            <Reveal key={p} delay={0.12 + i * 0.06}>
-              <p className="mt-4 text-base leading-relaxed text-ink/85">
-                {p}
-              </p>
-            </Reveal>
-          ))}
-        </div>
       </div>
     </section>
   );

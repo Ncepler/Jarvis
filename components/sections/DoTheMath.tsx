@@ -76,7 +76,7 @@ export function DoTheMath() {
   return (
     <section
       id="worth"
-      className="border-t border-line px-6 py-24 md:px-10 md:py-40"
+      className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={m.eyebrow} a={m.heading.a} b={m.heading.b} />
@@ -179,7 +179,7 @@ export function DoTheMath() {
                 style={{ fontSize: "clamp(2.75rem, 7vw, 5rem)" }}
               >
                 <AnnualReadout value={annual} reduced={reduced} />{" "}
-                <span className="text-ink">{m.readoutSuffix}</span>
+                <span className="block text-ink">{m.readoutSuffix}</span>
               </p>
               <p className="max-w-xs text-lg leading-snug text-muted">
                 {m.readoutCaption}

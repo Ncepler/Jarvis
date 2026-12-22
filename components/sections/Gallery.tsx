@@ -35,7 +35,7 @@ export function Gallery() {
   }));
 
   return (
-    <section id="work" className="relative border-t border-line py-24 md:py-40">
+    <section id="work" className="relative border-t border-line py-24 md:py-28">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <SectionHeading a={COPY.headings.gallery.a} b={COPY.headings.gallery.b} />
         <Reveal delay={0.1}>
@@ -51,7 +51,8 @@ export function Gallery() {
             trigger="hover"
             duration={0.4}
             radius={4}
-            height={420}
+            height={520}
+            grayscale={false}
             accentColor="var(--color-accent)"
             overlayColor="var(--color-ink)"
             textColor="var(--color-surface)"
@@ -60,7 +61,7 @@ export function Gallery() {
         </div>
 
         {/* CTA — sits below the gallery, always reflects the expanded panel */}
-        <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-between gap-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <span className="text-sm text-muted">{active.label}</span>
           <Link
             href={`/start?style=${active.slug}`}

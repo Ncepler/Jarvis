@@ -19,7 +19,7 @@ export function ClosingCta() {
   const reduced = useReducedMotion();
 
   return (
-    <section id="contact" className="border-t border-line px-6 py-28 md:px-10 md:py-44">
+    <section id="contact" className="bg-ink px-6 py-28 text-center text-bg md:px-10 md:py-40">
       <div className="mx-auto max-w-5xl">
         <motion.h2
           className="font-display text-[clamp(2.5rem,8vw,7rem)] leading-[0.98] tracking-[-0.03em]"
@@ -31,7 +31,7 @@ export function ClosingCta() {
           {[COPY.closing.a, COPY.closing.b].map((text, i) => (
             <span key={text} className="block overflow-hidden pb-[0.08em]">
               <motion.span
-                className={`block ${i ? "text-muted" : ""}`}
+                className={`block ${i ? "text-bg/65" : ""}`}
                 variants={LINE}
               >
                 {text}
@@ -51,13 +51,13 @@ export function ClosingCta() {
           >
             {COPY.closing.cta} →
           </Link>
-          <p className="mt-6 text-sm text-muted">{COPY.closing.responseTime}</p>
+          <p className="mt-6 text-sm text-bg/70">{COPY.closing.responseTime}</p>
           {!isTBD(SITE.email) && (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-sm text-bg/70">
               Or email us:{" "}
               <a
                 href={`mailto:${SITE.email}`}
-                className="text-accent transition-colors duration-200 hover:text-ink"
+                className="text-bg underline underline-offset-4 transition-colors duration-200 hover:text-surface"
               >
                 {SITE.email}
               </a>

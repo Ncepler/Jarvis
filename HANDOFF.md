@@ -14,6 +14,13 @@
   phone, ClientSites (no Supabase env here).
 - Next: shorten /start step 1 (email, two choices, 7 more fields).
 
+## Design revamp (on top of the pass above, branch only)
+- Marquee replaced by WorkStrip.tsx (demo screenshots under an 82svh hero).
+- Pricing is scannable rows; HowItWorks five columns; FAQ two columns with the
+  chat beside it (moved out of page.tsx); closing CTA is the one dark band.
+- Gallery in colour, taller; section padding py-28.
+- Noah has NOT approved moving this to main.
+
 ## Current state
 - **Fixed a real mobile bug in `VilasDemoBar`'s tier toggle**
   (`components/SquishSwitch.jsx`): tapping it on a touch device flipped it

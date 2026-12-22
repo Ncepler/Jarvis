@@ -22,7 +22,7 @@ export function Hero() {
       <FracturedHero />
       {/* Desktop: pinned over the foot of the tile grid. On phones the same
           block sits inside the text stack in FracturedHero. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-10 hidden justify-center px-6 md:flex">
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 hidden justify-center px-6 md:flex">
         <HeroActions className="pointer-events-auto" />
       </div>
     </section>

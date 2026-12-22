@@ -424,3 +424,32 @@ html:has(.demo-shell) {
     animation: none;
   }
 }
+
+/* Homepage work strip (components/sections/WorkStrip.tsx) */
+@keyframes work-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.work-track {
+  animation: work-drift 60s linear infinite;
+}
+.work-strip:focus-within .work-track {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-strip:hover .work-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-strip {
+    overflow-x: auto;
+  }
+  .work-track {
+    animation: none;
+  }
+  .work-clone {
+    display: none;
+  }
+}

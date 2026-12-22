@@ -29,7 +29,7 @@ function Group({ heading, items }: { heading: string; items: readonly string[] }
 
 export function Seo() {
   return (
-    <section id="seo" className="border-t border-line px-6 py-24 md:px-10 md:py-40">
+    <section id="seo" className="border-t border-line px-6 py-24 md:px-10 md:py-28">
       <div className="mx-auto max-w-6xl">
         <h2 className="font-display text-title leading-[1.02]">
           {COPY.seo.heading}
