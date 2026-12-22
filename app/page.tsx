@@ -7,13 +7,12 @@ import { ClientSites } from "@/components/sections/ClientSites";
 import { ClosingCta } from "@/components/sections/ClosingCta";
 import { DoTheMath } from "@/components/sections/DoTheMath";
 import { Faq } from "@/components/sections/Faq";
-import { Gallery } from "@/components/sections/Gallery";
 import { Hero } from "@/components/sections/Hero";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Pricing } from "@/components/sections/Pricing";
 import { Seo } from "@/components/sections/Seo";
 import { Services } from "@/components/sections/Services";
-import { WorkStrip } from "@/components/sections/WorkStrip";
+import { WorkZoom } from "@/components/sections/WorkZoom";
 import { listClientSites } from "@/lib/clientSites";
 
 // A server component so the "Out in the world" gallery can read real client
@@ -29,9 +28,8 @@ export default async function Home() {
       <StickyStartButton />
       <main>
         <Hero />
-        <WorkStrip />
         {/* proof first, then price */}
-        <Gallery />
+        <WorkZoom />
         <ClientSites sites={clientSites} />
         <Services />
         <HowItWorks />

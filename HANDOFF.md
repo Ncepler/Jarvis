@@ -21,6 +21,13 @@
 - Gallery in colour, taller; section padding py-28.
 - Noah has NOT approved moving this to main.
 
+## Work section depth zoom (branch only; replaces strip + accordion below)
+- `components/sections/WorkZoom.tsx` (parallax skill's PortfolioZoomHero):
+  300svh sticky depth grid that dives into one style; thumbnails switch it.
+  WorkStrip, Gallery and AccordionGallery are deleted.
+- Verified in Chromium at 1440 and 390, plus reduced motion. NOT verified:
+  real phone or Safari scroll smoothness. Noah has not approved main.
+
 ## Current state
 - **Fixed a real mobile bug in `VilasDemoBar`'s tier toggle**
   (`components/SquishSwitch.jsx`): tapping it on a touch device flipped it
