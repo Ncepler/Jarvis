@@ -1,13 +1,13 @@
 "use client";
 
-// "Out in the world": real client sites in Kopp's picture in picture. It pins,
-// and the backdrop and centre screenshot wipe opposite ways as you scroll.
+// "Out in the world": real client sites in Kopp's photo row. Drag it; each
+// screenshot shifts inside its frame, and a click opens one to fill the row.
 // Renders nothing if nothing is published: the site never fabricates a client
 // (CLAUDE.md §7).
 
 import { useMemo } from "react";
 import KoppEffect from "@/components/kopp/KoppEffect";
-import { pictureInPicture } from "@/components/kopp/picture-in-picture.js";
+import { photoRow } from "@/components/kopp/photo-row.js";
 import "@/components/kopp/kopp.css";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
@@ -33,7 +33,6 @@ export function ClientSites({ sites }: { sites: ClientSite[] }) {
       }));
     return {
       items,
-      onOpen: (item: Item) => window.open(item.url, "_blank", "noopener,noreferrer"),
     };
   }, [sites]);
 
@@ -49,7 +48,7 @@ export function ClientSites({ sites }: { sites: ClientSite[] }) {
         />
       </div>
 
-      <KoppEffect effect={pictureInPicture} options={options} className="client-pip mt-12" />
+      <KoppEffect effect={photoRow} options={options} className="client-row mt-12" />
 
       {/* the slider is drawn by script, so search engines get plain links */}
       <ul className="sr-only">

@@ -598,49 +598,50 @@ html:has(.demo-shell) {
   background: var(--color-accent);
 }
 
-/* Kopp picture in picture (components/sections/ClientSites.tsx). The centre
-   frame is 16:10 because these are website screenshots, not portraits. */
-.client-pip {
-  --kp-stage: var(--color-ink);
-  --kp-ink: var(--color-surface);
+/* Kopp photo row (components/sections/ClientSites.tsx) */
+.client-row {
+  --kp-stage: var(--color-bg);
+  --kp-ink: var(--color-ink);
   --kp-display: var(--font-syne);
+  --kp-height: clamp(400px, 66svh, 660px);
 }
-.client-pip[data-kopp] .kp-pp-frame {
-  top: 43%;
-  width: min(58cqw, 92cqh);
-  height: auto;
-  aspect-ratio: 16 / 10;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
-}
-.client-pip[data-kopp] .kp-pp-pic img {
+.client-row[data-kopp] .kp-row-card img {
   object-position: top;
 }
-.client-pip[data-kopp] .kp-pp-bg img {
-  filter: brightness(0.4) blur(14px);
-  scale: 1.08;
+.client-row[data-kopp] .kp-row-card {
+  cursor: grab;
 }
-.client-pip[data-kopp] .kp-pp-head {
-  left: 4cqw;
-  max-width: 80cqw;
-  top: auto;
-  bottom: 11cqh;
+/* open: dim the screenshot so the name reads over it */
+.client-row[data-kopp] .kp-row-card img {
+  transition: filter 0.5s;
+}
+.client-row[data-kopp] .kp-row-card.is-open img {
+  filter: brightness(0.45);
+}
+.client-row[data-kopp] .kp-row-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-inline: 1.5rem;
+  color: var(--color-surface);
+}
+.client-row .kp-row-visit {
+  pointer-events: auto;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 0.7rem 1.4rem;
+  font-family: var(--font-inter, sans-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+.client-row[data-kopp] .kp-row-count {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.client-row[data-kopp] .kp-stage:has(.is-open) .kp-row-count {
+  left: 16px;
   translate: none;
-}
-@media (max-width: 767px) {
-  .client-pip[data-kopp] .kp-pp-frame {
-    width: 90cqw;
-  }
-  /* clears the phone's fixed "Start a project" bar */
-  .client-pip[data-kopp] .kp-pp-head {
-    bottom: 18cqh;
-  }
-  .client-pip[data-kopp] .kp-pp-foot {
-    bottom: 12cqh;
-  }
-}
-@media (min-width: 768px) {
-  /* keeps the label clear of the pinned logo, bottom left */
-  .client-pip[data-kopp] .kp-pp-foot {
-    left: 72px;
-  }
+  color: var(--color-surface);
 }
