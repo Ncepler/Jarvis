@@ -598,27 +598,49 @@ html:has(.demo-shell) {
   background: var(--color-accent);
 }
 
-/* Kopp hotel slider on the Vilas tokens (components/sections/ClientSites.tsx) */
-.client-slider {
-  --kp-paper: var(--color-bg);
-  --kp-dark: var(--color-ink);
+/* Kopp picture in picture (components/sections/ClientSites.tsx). The centre
+   frame is 16:10 because these are website screenshots, not portraits. */
+.client-pip {
+  --kp-stage: var(--color-ink);
+  --kp-ink: var(--color-surface);
   --kp-display: var(--font-syne);
-  --kp-height: clamp(560px, 82svh, 780px);
 }
-/* these are website screenshots, so frames are 16:10 and barely over-scaled */
-.client-slider[data-kopp] .kp-hs-slide {
-  --w: min(44cqw, 72cqh);
-  --hi: calc(var(--w) * 0.625);
-  --lo: calc(var(--w) * 0.48);
+.client-pip[data-kopp] .kp-pp-frame {
+  top: 43%;
+  width: min(58cqw, 92cqh);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
 }
-.client-slider[data-kopp] .kp-hs-pic img {
-  left: -3%;
-  width: 106%;
-  transform: translateX(calc(var(--rel) * -2.5%));
+.client-pip[data-kopp] .kp-pp-pic img {
   object-position: top;
 }
+.client-pip[data-kopp] .kp-pp-bg img {
+  filter: brightness(0.4) blur(14px);
+  scale: 1.08;
+}
+.client-pip[data-kopp] .kp-pp-head {
+  left: 4cqw;
+  max-width: 80cqw;
+  top: auto;
+  bottom: 11cqh;
+  translate: none;
+}
 @media (max-width: 767px) {
-  .client-slider[data-kopp] .kp-hs-slide {
-    --w: 78cqw;
+  .client-pip[data-kopp] .kp-pp-frame {
+    width: 90cqw;
+  }
+  /* clears the phone's fixed "Start a project" bar */
+  .client-pip[data-kopp] .kp-pp-head {
+    bottom: 18cqh;
+  }
+  .client-pip[data-kopp] .kp-pp-foot {
+    bottom: 12cqh;
+  }
+}
+@media (min-width: 768px) {
+  /* keeps the label clear of the pinned logo, bottom left */
+  .client-pip[data-kopp] .kp-pp-foot {
+    left: 72px;
   }
 }

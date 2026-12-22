@@ -1,13 +1,13 @@
 "use client";
 
-// "Out in the world": real client sites in the Kopp hotel slider, a plain
-// click-through carousel so it doesn't repeat the scroll zoom above it.
+// "Out in the world": real client sites in Kopp's picture in picture. It pins,
+// and the backdrop and centre screenshot wipe opposite ways as you scroll.
 // Renders nothing if nothing is published: the site never fabricates a client
 // (CLAUDE.md §7).
 
 import { useMemo } from "react";
 import KoppEffect from "@/components/kopp/KoppEffect";
-import { hotelSlider } from "@/components/kopp/hotel-slider.js";
+import { pictureInPicture } from "@/components/kopp/picture-in-picture.js";
 import "@/components/kopp/kopp.css";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
@@ -33,7 +33,6 @@ export function ClientSites({ sites }: { sites: ClientSite[] }) {
       }));
     return {
       items,
-      cta: "Visit the site",
       onOpen: (item: Item) => window.open(item.url, "_blank", "noopener,noreferrer"),
     };
   }, [sites]);
@@ -50,7 +49,7 @@ export function ClientSites({ sites }: { sites: ClientSite[] }) {
         />
       </div>
 
-      <KoppEffect effect={hotelSlider} options={options} className="client-slider" />
+      <KoppEffect effect={pictureInPicture} options={options} className="client-pip mt-12" />
 
       {/* the slider is drawn by script, so search engines get plain links */}
       <ul className="sr-only">

@@ -29,8 +29,8 @@
   real phone or Safari scroll smoothness. Noah has not approved main.
 
 ## Client sites section (on main since 2026-12-22, with the whole revamp)
-- Kopp hotel slider (`components/kopp/`, `sections/ClientSites.tsx`) replaces
-  InfiniteMenu; gl-matrix removed.
+- Kopp picture in picture (`components/kopp/`, `sections/ClientSites.tsx`);
+  the hotel slider on main read as a plain carousel. gl-matrix removed.
 - Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so the section
   (and /start saving) is absent on preview deployments.
 - Layout checked with stand-in images only. Jonah Shapiro Magic's capture is
