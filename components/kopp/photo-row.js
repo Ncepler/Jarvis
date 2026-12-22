@@ -44,7 +44,8 @@ export function photoRow(root, { items, onOpen } = {}) {
     const x = l.W / 2 - l.cw / 2 + i * (l.cw + l.gap) - scroll;
     const d = clamp((x + l.cw / 2 - l.W / 2) / (l.W / 2), -1.4, 1.4);
     // The photo is wider than its card and slides against it: the parallax.
-    const iw = l.cw * 1.24;
+    // (whole screenshot at the centre; it only zooms as it moves away)
+    const iw = l.cw * (1 + 0.24 * Math.min(1, Math.abs(d)));
     return { x, y: (l.H - l.ch) / 2, w: l.cw, h: l.ch, iw, ix: (-(iw - l.cw) / 2) * (1 + d / 1.4) };
   };
   s.loop((dt, now) => {
