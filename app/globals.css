@@ -200,14 +200,6 @@ html:has(.demo-shell) {
   }
 }
 
-/* InfiniteMenu's action-button (components/InfiniteMenu.tsx, ClientSites
-   section) ships hardcoded violet in its own CSS — overridden here to the
-   site's actual accent rather than editing brand color into the vendored
-   component file. */
-.client-sites-menu .action-button {
-  background: var(--color-accent);
-}
-
 /* ── Demo craft pass (2026-09-27) — everything below is scoped to
    .demo-shell (components/demos/system.tsx's DemoShell) and reads the
    --d-* tokens that component sets. Never touches the main site. ────────── */
@@ -604,4 +596,29 @@ html:has(.demo-shell) {
 .pz-btn-solid {
   border-color: var(--color-accent);
   background: var(--color-accent);
+}
+
+/* Kopp hotel slider on the Vilas tokens (components/sections/ClientSites.tsx) */
+.client-slider {
+  --kp-paper: var(--color-bg);
+  --kp-dark: var(--color-ink);
+  --kp-display: var(--font-syne);
+  --kp-height: clamp(560px, 82svh, 780px);
+}
+/* these are website screenshots, so frames are 16:10 and barely over-scaled */
+.client-slider[data-kopp] .kp-hs-slide {
+  --w: min(44cqw, 72cqh);
+  --hi: calc(var(--w) * 0.625);
+  --lo: calc(var(--w) * 0.48);
+}
+.client-slider[data-kopp] .kp-hs-pic img {
+  left: -3%;
+  width: 106%;
+  transform: translateX(calc(var(--rel) * -2.5%));
+  object-position: top;
+}
+@media (max-width: 767px) {
+  .client-slider[data-kopp] .kp-hs-slide {
+    --w: 78cqw;
+  }
 }

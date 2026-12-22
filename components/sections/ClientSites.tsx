@@ -1,51 +1,67 @@
 "use client";
 
-import InfiniteMenu from "@/components/InfiniteMenu";
-import { Reveal } from "@/components/Reveal";
+// "Out in the world": real client sites in the Kopp hotel slider, a plain
+// click-through carousel so it doesn't repeat the scroll zoom above it.
+// Renders nothing if nothing is published: the site never fabricates a client
+// (CLAUDE.md §7).
+
+import { useMemo } from "react";
+import KoppEffect from "@/components/kopp/KoppEffect";
+import { hotelSlider } from "@/components/kopp/hotel-slider.js";
+import "@/components/kopp/kopp.css";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
 import type { ClientSite } from "@/lib/clientSites";
 
 function label(site: ClientSite) {
-  return site.build_type === "custom" ? "Custom" : `Built from the ${site.style_name} style`;
+  return site.build_type === "custom" ? "Custom build" : `Built from the ${site.style_name} style`;
 }
 
-// "Out in the world" — real client sites. This is the flex, not a decision
-// tool: React Bits' InfiniteMenu (vendored, converted to TS — see
-// components/InfiniteMenu.tsx), a draggable sphere of live sites. Clicking
-// (InfiniteMenu's own action button) opens the site's real URL in a new
-// tab — same destination the old plain-grid tile's <a target="_blank">
-// used. Renders nothing if there's nothing published yet — the site never
-// fabricates a client site to fill the space (CLAUDE.md §7).
-export function ClientSites({ sites }: { sites: ClientSite[] }) {
-  const withImages = sites.filter((s) => s.image);
-  if (withImages.length === 0) return null;
+type Item = { src: string; title: string; sub: string; text: string; url: string };
 
-  const items = withImages.map((site) => ({
-    image: site.image!.url,
-    link: site.url,
-    title: site.name,
-    description: label(site),
-  }));
+export function ClientSites({ sites }: { sites: ClientSite[] }) {
+  const options = useMemo(() => {
+    const items: Item[] = sites
+      .filter((s) => s.image)
+      .map((s) => ({
+        // captures are large PNGs; let Next resize them
+        src: `/_next/image?url=${encodeURIComponent(s.image!.url)}&w=1200&q=75`,
+        title: s.name,
+        sub: label(s),
+        text: s.description ?? "",
+        url: s.url,
+      }));
+    return {
+      items,
+      cta: "Visit the site",
+      onOpen: (item: Item) => window.open(item.url, "_blank", "noopener,noreferrer"),
+    };
+  }, [sites]);
+
+  if (options.items.length === 0) return null;
 
   return (
-    <section className="border-t border-line px-6 py-24 md:px-10 md:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="clients" className="border-t border-line pt-24 md:pt-28">
+      <div className="mx-auto max-w-6xl px-6 md:px-10">
         <SectionHeading
-          eyebrow="Out in the world"
+          eyebrow="Client sites"
           a={COPY.headings.clientSites.a}
           b={COPY.headings.clientSites.b}
         />
-        <Reveal delay={0.1}>
-          <p className="mt-6 max-w-md text-muted">{COPY.clientSites.sub}</p>
-        </Reveal>
       </div>
 
-      <Reveal delay={0.14}>
-        <div className="client-sites-menu relative mx-auto mt-16 h-[70vh] max-h-[720px] min-h-[420px] max-w-6xl border border-line">
-          <InfiniteMenu items={items} backgroundColor="var(--color-surface)" />
-        </div>
-      </Reveal>
+      <KoppEffect effect={hotelSlider} options={options} className="client-slider" />
+
+      {/* the slider is drawn by script, so search engines get plain links */}
+      <ul className="sr-only">
+        {options.items.map((i) => (
+          <li key={i.url}>
+            <a href={i.url} tabIndex={-1}>
+              {i.title}
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
