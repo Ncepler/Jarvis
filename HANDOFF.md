@@ -28,13 +28,15 @@
 - Verified in Chromium at 1440 and 390, plus reduced motion. NOT verified:
   real phone or Safari scroll smoothness. Noah has not approved main.
 
-## Client sites section (on main since 2026-12-22, with the whole revamp)
-- Kopp photo row (`components/kopp/`, `sections/ClientSites.tsx`);
-  the hotel slider on main read as a plain carousel. gl-matrix removed.
+## Client sites section
+- `sections/ClientSites.tsx`: uneven staggered frames after Kopp's "invisible
+  page change" (drift by size, page scrolls in its frame, letters settle).
+  On the branch; main still has the first try, a hotel slider.
 - Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so the section
-  (and /start saving) is absent on preview deployments.
-- Layout checked with stand-in images only. Jonah Shapiro Magic's capture is
-  18 KB and may be blank; NextGenRest and SporesRUs have no description.
+  is absent there. The capture host is reachable from the "Jarvis" cloud env.
+- Data problems for Noah: Jonah Shapiro Magic's capture is an "Under
+  Construction" page; TRFox and PackPerfect descriptions don't match the sites
+  (descriptions aren't shown any more).
 
 ## Current state
 - **Fixed a real mobile bug in `VilasDemoBar`'s tier toggle**
