@@ -1,11 +1,16 @@
 # HANDOFF — updated 2026-12-23 (template rebuild)
 
 ## Where things are
-- `main` (live) = c899faa: demo rebuilds, ClientSites redesign, and WorkZoom with
-  real captures of
-  the demo homepages (`public/work/`) instead of stock photos. Name, buttons
-  and thumbnails sit in a bar under the site. After changing a demo's hero,
-  rerun `scripts/capture-demos.mjs` (usage at the top of the file).
+- `main` (live) = c899faa: demo rebuilds, ClientSites redesign, WorkZoom with
+  real captures of the demo homepages (`public/work/`).
+- Branch only, waiting for Noah's go-ahead: auto body leads WorkZoom, plus the
+  phone pass (chat docked in the demo call bar, 16px fields, demo heroes that
+  fit a 390x664 screen, add-on cards that stay open once opened).
+- After changing a demo's hero, rerun `scripts/capture-demos.mjs` (usage at the
+  top of the file; it takes slugs and one view name).
+- "Out in the world" images refresh daily at 17:00 UTC. TRFox has a manual
+  `screenshot_url`, so it won't update until that is cleared.
+- PackPerfect and TRFox redesigns are on branches in their repos, not live.
 
 ## Template rebuild (2026-12-23, branch only)
 - All nine demos have their own art direction (CLAUDE.md §6.9). Motion kit:
