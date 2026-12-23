@@ -1,76 +1,55 @@
 "use client";
 
-// Style demo — a barbershop homepage in the warm leather-lounge "Standard" mood
-// (SKILL §13c + §14c): warm espresso-black, candlelit bone text, BRASS/GOLD
-// accent (oxblood secondary), an Oswald condensed display, warm lamplit
-// photography. The cut list is a vintage PRICE BOARD with brass leader dots;
-// "behind the chair" is a plain caption list (no photos exist yet); hours are
-// a posted-sign table. "Standard Barber Co." is a sample brand for the demo,
-// not a client.
+// Style demo: "Standard Barber Co.", an old barbershop in oxblood, cream and
+// black. Oswald set enormous. The name is cut in two along a razor line and the
+// halves slide apart as you scroll; the signature is the price board. Sample
+// brand, not a client.
 
-import { useEffect, useState } from "react";
-import {
-  ANCHOR_SCROLL_CLASS,
-  Contact,
-  CtaBand,
-  DemoFooter,
-  DemoHeader,
-  DemoHero,
-  DemoMarquee,
-  DemoShell,
-  type DemoTheme,
-  Eyebrow,
-  Faq,
-  FullBleedBreak,
-  Intro,
-  MobileStickyCta,
-  Rise,
-  Section,
-  SceneBlock,
-  StickyReveal,
-  StickyScene,
-  TwoLine,
-} from "./system";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { DemoHero, DemoMarquee, DemoShell, type DemoTheme, MobileStickyCta, VilasCredit } from "./system";
+import { Drift, Lines, Pinned } from "./motion";
 import { heroConceptFor } from "@/lib/heroConcepts";
 import type { Tier } from "./VilasDemoBar";
 
 const PREMIUM_HERO = heroConceptFor("demo-barber");
-const ACCENT = "#B0833F"; // brass / gold — warm lamplight (primary)
-const OXBLOOD = "#9A3B33"; // deep oxblood (secondary, used once — the Hours CTA)
+const OX = "#701A1E";
+const CREAM = "#F1E6D2";
+const BLACK = "#120E0B";
 
-// Warm leather-lounge barber mood (SKILL §13c) — matches the spec exactly.
 const THEME: DemoTheme = {
-  bg: "#16110C", // warm espresso-black, leather-dark (NOT the cool #0B0B0C)
-  surface: "#20180F", // worn-leather panel, a touch warmer/lighter
-  fg: "#F0E7D6", // warm bone / candlelit cream
-  body: "#C2B49C", // aged paper
-  muted: "#8A7B65", // dim brass-gray
-  line: "#2E2419", // dark leather seam
-  accent: ACCENT,
-  onAccent: "#16110C", // dark text on brass
+  bg: CREAM,
+  surface: "#E6D8BE",
+  fg: BLACK,
+  body: "#40342A",
+  muted: "#66574A",
+  line: "#C8B798",
+  accent: OX,
+  onAccent: CREAM,
   font: "var(--font-tight)",
-  display: "var(--font-oswald)", // vintage condensed signage
-  heroScrim: "linear-gradient(180deg, rgba(22,17,12,.35), rgba(22,17,12,.85))",
-  breakScrim: "linear-gradient(180deg, rgba(22,17,12,.55), rgba(22,17,12,.9))",
-  // Sharp-edged niche (SKILL §7 personality scale, tier 4/2/0) — the price
-  // board stays sharp (radiusSm) while a rare larger panel gets radiusLg.
-  radius: "2px",
-  radiusLg: "4px",
-  radiusSm: "0px",
+  display: "var(--font-oswald)",
+  radius: "0px",
 };
-const PHONE = "(631) 555-0185";
+
+// The premium video hero was drawn for a dark page, so it keeps dark tokens.
+const DARK = {
+  "--d-bg": BLACK,
+  "--d-surface": "#1E1712",
+  "--d-fg": CREAM,
+  "--d-body": "#DACBB2",
+  "--d-muted": "#B5A48B",
+  "--d-line": "#6B5B4A",
+  "--d-hero-scrim": "linear-gradient(270deg, rgba(18,14,11,.82), transparent 26%), linear-gradient(0deg, rgba(18,14,11,.88), rgba(18,14,11,.1) 60%)",
+  background: BLACK,
+} as CSSProperties;
+
 const NAME = "Standard Barber Co.";
+const PHONE = "(631) 555-0185";
+const TEL = "tel:6315550185";
+const EMAIL = "hello@standardbarber.demo";
+const SHAVE = "/previews/firstBarberImage.webp";
+const SHOP = "/demos/barber/shop.webp";
 
-// Matches system.tsx's private container class so custom, non-<Section>
-// blocks below (CutMenu, HoursBoard) line up with the rest of the page.
-const WRAP = "mx-auto w-full max-w-[1200px] px-6 md:px-16";
-
-// ── HERO BACKGROUND IMAGE ────────────────────────────────────────────────
-// Real capture — kept as-is (see file report: no new barber photo could be
-// fetched this pass; every other slot below stays a labeled placeholder).
-const firstBarberImage = "/previews/firstBarberImage.webp";
-
-// The price board — real prices, leader dots, the section itself (§14c).
 const BOARD = [
   { name: "Haircut", price: "$35", note: "Scissor or clipper. No rush, no upsell." },
   { name: "Skin Fade", price: "$40", note: "Clean taper to the skin, blended by hand." },
@@ -80,19 +59,13 @@ const BOARD = [
   { name: "Kids (12 & under)", price: "$25", note: "Quick and easy, first cuts welcome." },
 ];
 
-// "Behind the chair" — a plain caption list standing in for photos we don't
-// have yet (no WORK grid, no THE CHAIR portrait — see file report).
-const CUTS = [
-  { name: "The Scissor Cut", copy: "Comb, scissors, a straight part — the cut every barber learns first because it never goes out of style." },
-  { name: "The Skin Fade", copy: "Zero at the skin, blended up by hand until you can't find where it starts." },
-  { name: "The Beard Line-up", copy: "Straight edges along the jaw and neck, shaped to how your beard actually grows." },
-  { name: "The Hot-Towel Shave", copy: "A steamed towel, a straight razor, and no reason to rush either one." },
-  { name: "The Kids' Cut", copy: "Same barber, same chair, just quicker — built for a nine-year-old's patience." },
-  { name: "The Works", copy: "Every chair ends up here eventually: cut, shave, and a hot towel to finish." },
+// Two photographs, three crops. `zoom` and `at` pick the detail.
+const WORK = [
+  { tag: "The shave", caption: "Straight razor, hot towel, no hurry", img: "/previews/firstBarberImage.webp", zoom: 1.75, at: "60% 52%" },
+  { tag: "The chairs", caption: "Red leather, one barber to each", img: "/demos/barber/shop.webp", zoom: 1.35, at: "79% 78%" },
+  { tag: "The light", caption: "Brass lamps down the mirror wall", img: "/demos/barber/shop.webp", zoom: 1.5, at: "12% 38%" },
 ];
 
-// Hours — same "Tue–Sat, 9am–7pm" fact as the FAQ and footer, laid out day by
-// day for the posted-sign table below.
 const HOURS = [
   { day: "Monday", hours: "Closed" },
   { day: "Tuesday", hours: "9am – 7pm" },
@@ -103,77 +76,6 @@ const HOURS = [
   { day: "Sunday", hours: "Closed" },
 ];
 
-// ── Walk-in status chip — computed client-side from the HOURS data above and
-// the visitor's own clock, the same way a shop's posted hours answer "are you
-// open right now" (craft pass 2026-09-27). Two fixed states only, per spec:
-// open now, or not. Nothing invented — it reads the real HOURS table above.
-function parseClockLabel(raw: string): number | null {
-  const m = raw.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
-  if (!m) return null;
-  let h = parseInt(m[1], 10) % 12;
-  if (m[3].toLowerCase() === "pm") h += 12;
-  return h * 60 + (m[2] ? parseInt(m[2], 10) : 0);
-}
-
-function useWalkInStatus() {
-  // null until the first client-side tick — no SSR guess at the visitor's
-  // local clock, so there's nothing to correct after hydration.
-  const [status, setStatus] = useState<{ open: boolean; closeLabel: string } | null>(null);
-  useEffect(() => {
-    const fallbackClose =
-      HOURS.find((h) => h.hours !== "Closed")?.hours.split("–")[1]?.trim() ?? "7pm";
-    const compute = () => {
-      const now = new Date();
-      // HOURS[0] is Monday; Date#getDay() returns 0 for Sunday.
-      const today = HOURS[(now.getDay() + 6) % 7];
-      if (today.hours === "Closed") {
-        setStatus({ open: false, closeLabel: fallbackClose });
-        return;
-      }
-      const [openRaw, closeRaw] = today.hours.split("–");
-      const openMin = parseClockLabel(openRaw);
-      const closeMin = parseClockLabel(closeRaw);
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const open = openMin !== null && closeMin !== null && nowMin >= openMin && nowMin < closeMin;
-      setStatus({ open, closeLabel: closeRaw?.trim() ?? fallbackClose });
-    };
-    compute();
-    const id = window.setInterval(compute, 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return status;
-}
-
-function WalkInStatusChip() {
-  const status = useWalkInStatus();
-  if (!status) return null;
-  return (
-    <span
-      className="inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.08em]"
-      style={{ color: status.open ? "var(--d-fg)" : "var(--d-muted)" }}
-    >
-      {/* a genuine liveness signal (is the shop taking walk-ins right now),
-          not decoration — earns its continuous motion; static + opaque under
-          reduced motion. */}
-      <style>{`
-        @keyframes barber-status-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        .barber-status-dot { animation: barber-status-pulse 2s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .barber-status-dot { animation: none; opacity: 1; }
-        }
-      `}</style>
-      <span
-        aria-hidden
-        className="barber-status-dot inline-block h-2 w-2 rounded-full"
-        style={{ background: status.open ? "var(--d-accent)" : "var(--d-muted)" }}
-      />
-      {status.open
-        ? `Walk-ins open · until ${status.closeLabel}`
-        : `Walk-ins by appointment after ${status.closeLabel}`}
-    </span>
-  );
-}
-
 const FAQ = [
   { q: "Do I need an appointment?", a: "No, walk-ins are always welcome. But booking online takes under a minute and skips the wait." },
   { q: "What are your hours?", a: "Tue–Sat, 9am to 7pm. If the pole out front is spinning, we're open and cutting." },
@@ -182,301 +84,372 @@ const FAQ = [
   { q: "Cash or card?", a: "Either. And if you rebook on the way out, your next chair's already on the calendar." },
 ];
 
-// ── The list — a vintage price board: name, brass leader dots, price (§14c). ─
-function PriceBoard() {
+const WRAP = "mx-auto w-full max-w-[1560px] px-5 md:px-10";
+const OSW: CSSProperties = { fontFamily: "var(--font-oswald)", fontWeight: 600 };
+const BIG = "uppercase leading-[0.98] tracking-[-0.02em] text-[clamp(3.2rem,8.4vw,8.75rem)]";
+
+const CSS = `
+.std a:focus-visible, .std button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.std-btn { display: inline-flex; min-height: 54px; align-items: center; padding: 0 clamp(1.1rem,2vw,1.7rem); font-size: 17px; font-weight: 600; transition: background-color 200ms, color 200ms, transform 160ms cubic-bezier(.23,1,.32,1); }
+.std-btn:active { transform: scale(.97); }
+.std-top { clip-path: polygon(-5% -10%, 105% -10%, 105% 45%, -5% 57%); }
+.std-bot { clip-path: polygon(-5% 57.6%, 105% 45.6%, 105% 115%, -5% 115%); }
+.std-l { display: inline-block; animation: std-top 1s cubic-bezier(.76,0,.24,1) calc(150ms + var(--i) * 55ms) both; }
+.std-bot .std-l { animation-name: std-bot; }
+@keyframes std-top { from { transform: translateY(62%); } }
+@keyframes std-bot { from { transform: translateY(-66%); } }
+.std-row { position: relative; isolation: isolate; color: ${CREAM}; transition: color 260ms 60ms; border-top: 2px solid rgba(241,230,210,.38); }
+.std-row::before { content: ""; position: absolute; inset: -2px 0 0; z-index: -1; background: ${CREAM}; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 420ms cubic-bezier(.76,0,.24,1); }
+.std-row[data-on="true"] { color: ${OX}; }
+.std-row[data-on="true"]::before { transform: scaleY(1); transform-origin: 50% 0; }
+.std-row .n { transition: transform 520ms cubic-bezier(.16,1,.3,1); }
+.std-row[data-on="true"] .n { transform: translate3d(.14em,0,0); }
+.std-row .p { transform-origin: 100% 60%; transition: transform 520ms cubic-bezier(.16,1,.3,1); }
+.std-row[data-on="true"] .p { transform: scale(1.22); }
+.std-mq [role="marquee"] { border: 0 !important; padding-block: .85rem; }
+.std-mq .demo-mq span { color: ${CREAM} !important; font-family: var(--font-oswald); font-weight: 600; text-transform: uppercase; }
+.std-mq .demo-mq span[aria-hidden] { font-size: 9px; }
+.std-mq .demo-mq span:not([aria-hidden]) { font-size: clamp(26px, 3vw, 44px); }
+@media (prefers-reduced-motion: reduce) { .std-l { animation: none; } .std-row, .std-row::before, .std-row .n, .std-row .p { transition: none; } }
+`;
+
+function Nav() {
   return (
-    <Section>
-      <Rise>
-        <Eyebrow>The list</Eyebrow>
-        <div className="mt-5">
-          <TwoLine a="The cuts." b="The prices." />
-        </div>
-      </Rise>
-      {/* Single block reveal (not per-row) — the board reads as one posted
-          sign, not a staggered list. d-grain gives it the same worn-leather
-          film texture as the Hours band below (§13c "film grain"). */}
-      <Rise delay={0.1}>
-        <div
-          className="d-grain mt-12 p-8 md:p-12"
-          style={{
-            background: "var(--d-surface)",
-            // brass hairline frame, ~40% opacity (§14c's "vintage price
-            // board" spec) rather than the plain --d-line hairline every
-            // other panel uses.
-            border: "1px solid color-mix(in srgb, var(--d-accent) 40%, transparent)",
-            borderRadius: "var(--d-radius)",
-            // warm lamplight on worn leather — texture, not a shape (§13c)
-            backgroundImage:
-              "radial-gradient(120% 80% at 50% 0%, rgba(176,131,63,.10), transparent 60%)",
-          }}
-        >
-          {/* brass corner ticks, inset 2px — a small vintage-signage detail
-              on the frame, not a second border. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-2 top-2 h-3 w-3"
-            style={{ borderLeft: "2px solid var(--d-accent)", borderTop: "2px solid var(--d-accent)" }}
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-2 right-2 h-3 w-3"
-            style={{ borderRight: "2px solid var(--d-accent)", borderBottom: "2px solid var(--d-accent)" }}
-          />
-          {BOARD.map((b, i) => (
-            <div
-              key={b.name}
-              className="flex flex-col gap-2 py-5 md:flex-row md:items-baseline md:gap-4"
-              style={i > 0 ? { borderTop: "1px solid var(--d-line)" } : undefined}
-            >
-              <span
-                className="text-[24px] font-medium uppercase leading-none tracking-[0.02em] md:text-[28px]"
-                style={{ color: "var(--d-fg)", fontFamily: "var(--d-display)" }}
-              >
-                {b.name}
-              </span>
-              {/* brass leader dots */}
-              <span
-                aria-hidden
-                className="hidden flex-1 translate-y-[-4px] md:block"
-                style={{ borderBottom: "2px dotted var(--d-accent)", opacity: 0.5 }}
-              />
-              <span className="hidden max-w-[16rem] text-[13px] leading-[1.5] md:block md:text-right" style={{ color: "var(--d-muted)" }}>
-                {b.note}
-              </span>
-              <span
-                className="text-[24px] font-medium leading-none tabular-nums md:text-[28px]"
-                style={{ color: "var(--d-accent)", fontFamily: "var(--d-display)" }}
-              >
-                {b.price}
-              </span>
-              <p className="text-[13px] leading-[1.5] md:hidden" style={{ color: "var(--d-muted)" }}>
-                {b.note}
-              </p>
-            </div>
+    <header className="absolute inset-x-0 top-0 z-40" style={{ color: CREAM }}>
+      <div className={`${WRAP} flex items-center justify-between gap-6 pt-[68px]`}>
+        <p className="text-[15px] font-medium">Demo site</p>
+        <nav aria-label="Sections" className="hidden gap-9 text-[16px] font-medium md:flex">
+          {[["Prices", "#services"], ["The shop", "#about"], ["Hours", "#hours"], ["Book", "#contact"]].map(([l, h]) => (
+            <a key={h} href={h} className="py-3 underline-offset-[6px] hover:underline">
+              {l}
+            </a>
           ))}
-        </div>
-      </Rise>
-    </Section>
+        </nav>
+        <a href={TEL} className="flex min-h-11 items-center text-[16px] font-semibold tabular-nums">
+          {PHONE}
+        </a>
+      </div>
+    </header>
   );
 }
 
-// ── Behind the chair — a plain caption list of the six cuts. Stands in for
-// the WORK grid and THE CHAIR portrait: no new barbershop photo could be
-// sourced this pass, so this section is text-only by design, not a stopgap
-// placeholder box (§10's labeled-placeholder convention doesn't apply — there's
-// no image slot here to label). Tight, dense padding (56/96) on purpose: a
-// deliberate change of rhythm after the full-bleed break before it. ──────────
-function CutMenu() {
+function Cut({ word }: { word: string }) {
   return (
-    <section className="w-full py-14 md:py-24">
-      <div className={WRAP}>
-        <Rise>
-          <Eyebrow>Behind the chair</Eyebrow>
-          <div className="mt-5">
-            <TwoLine a="Six cuts." b="One standard." />
+    <span aria-hidden className="relative block whitespace-nowrap">
+      {["std-top", "std-bot"].map((half, h) => (
+        <span
+          key={half}
+          className={`block ${h ? "absolute inset-0" : "relative"}`}
+          style={{ transform: `translate3d(calc(max(0, var(--v)) * ${h ? 16 : -16}vw), 0, 0)` }}
+        >
+          <span className={`${half} block`}>
+            {word.split("").map((c, i) => (
+              <span key={i} className="std-l" style={{ "--i": i } as CSSProperties}>
+                {c}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Hero() {
+  return (
+    <Drift className="relative h-[100svh] min-h-[640px] overflow-hidden" style={{ background: BLACK, color: CREAM }}>
+      <div className="absolute inset-x-0 bottom-0 top-[13svh] md:top-0" style={{ transform: "translate3d(0, calc(var(--v) * 14%), 0)" }}>
+        <Image src={SHAVE} alt="A customer leaning back for a hot-towel shave with a straight razor" fill priority sizes="(min-width: 768px) 100vw, 190vw" className="object-cover object-[56%_50%] md:object-[50%_0%]" />
+      </div>
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[46%]" style={{ background: "linear-gradient(180deg, rgba(18,14,11,.92) 30%, transparent)" }} />
+      <div aria-hidden className="absolute right-0 top-0 hidden h-full w-[26%] md:block" style={{ background: "linear-gradient(270deg, rgba(18,14,11,.8), transparent)" }} />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[42%] md:h-[36%]" style={{ background: "linear-gradient(0deg, rgba(18,14,11,.94) 40%, transparent)" }} />
+      <h1 aria-label={NAME} className="absolute inset-x-0 top-[112px] flex justify-center uppercase leading-[1.12] tracking-[-0.03em] text-[23.2vw] md:top-[88px] md:text-[min(23.4vw,44svh)]" style={{ ...OSW, fontWeight: 700 }}>
+        <Cut word="Standard" />
+      </h1>
+      <div className={`${WRAP} absolute inset-x-0 bottom-[88px] flex flex-col gap-6 md:bottom-12 md:flex-row md:items-end md:justify-between`}>
+        <p className="uppercase leading-[1.02] text-[13vw] md:text-[min(5.6vw,10svh)]" style={OSW}>
+          <Lines load delay={700} lines={["A good cut.", "Every time."]} />
+        </p>
+        <div className="md:mr-24 md:max-w-[26rem]">
+          <p className="hidden text-[18px] leading-[1.5] md:block">Four chairs on Main Street in Patchogue. Book online or walk in.</p>
+          <div className="flex gap-3 md:mt-5">
+            <a href="#contact" className="std-btn" style={{ background: CREAM, color: BLACK }}>
+              Book a chair
+            </a>
+            <a href="#services" className="std-btn" style={{ background: OX, color: CREAM }}>
+              See prices
+            </a>
           </div>
-        </Rise>
-        <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {CUTS.map((c, i) => (
-            <Rise key={c.name} delay={Math.min(i * 0.05, 0.25)}>
-              <div className="pt-5" style={{ borderTop: "1px solid var(--d-line)" }}>
-                <h3
-                  className="text-[20px] font-medium leading-[1.2]"
-                  style={{ color: "var(--d-fg)", fontFamily: "var(--d-display)" }}
-                >
-                  {c.name}
-                </h3>
-                <p className="mt-2 text-[14px] leading-[1.6]" style={{ color: "var(--d-body)" }}>
-                  {c.copy}
-                </p>
-              </div>
-            </Rise>
-          ))}
         </div>
+      </div>
+    </Drift>
+  );
+}
+
+function Statement() {
+  return (
+    <section className="py-16 md:py-24">
+      <div className={`${WRAP} grid gap-8 md:grid-cols-12 md:items-end`}>
+        <h2 className={`${BIG} md:col-span-8 md:!text-[min(7.8vw,8.2rem)]`} style={{ ...OSW, color: OX }}>
+          <Lines lines={["Old-school chair.", "No nonsense."]} />
+        </h2>
+        <p className="max-w-[40ch] text-[18px] leading-[1.55] md:col-span-4" style={{ color: "var(--d-body)" }}>
+          No app trying to upsell you pomade. No rotating stranger who has never seen your hairline. Just a good cut from the same barbers, every visit.
+        </p>
       </div>
     </section>
   );
 }
 
-// ── Hours — a narrow, centered posted-sign table (not a two-column split, so
-// it doesn't echo Faq/Contact's left-header/right-content grid right next to
-// them). Surface bg + top/bottom hairlines and moderate padding (80/112) so
-// it reads as its own quiet band between the cut list and the FAQ. ──────────
-function HoursBoard() {
+// The board. A row turns over when you point at it, or when it reaches the
+// middle of the screen on a phone.
+function PriceBoard() {
+  const [on, setOn] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const rows = list.current?.querySelectorAll("li");
+    if (!rows) return;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setOn(Number((e.target as HTMLElement).dataset.i))),
+      { rootMargin: "-48% 0px -48% 0px" },
+    );
+    rows.forEach((r) => io.observe(r));
+    return () => io.disconnect();
+  }, []);
   return (
-    <section
-      className="d-grain w-full py-20 md:py-28"
-      style={{
-        background: "var(--d-surface)",
-        borderTop: "1px solid var(--d-line)",
-        borderBottom: "1px solid var(--d-line)",
-      }}
-    >
-      <div className={WRAP}>
-        <div className="mx-auto max-w-[560px]">
-          <Rise>
-            <Eyebrow>Hours</Eyebrow>
-            <div className="mt-5">
-              <TwoLine a="Walk in." b="Or call ahead." />
-            </div>
-            <p className="mt-6 text-[15px] leading-[1.6]" style={{ color: "var(--d-body)" }}>
-              No appointment needed. Rather skip the wait? Call ahead and
-              we&apos;ll have a chair ready when you get here.
-            </p>
-            <div className="mt-5">
-              <WalkInStatusChip />
-            </div>
-          </Rise>
-          <Rise delay={0.1} className="mt-10">
-            <div>
-              {HOURS.map((h, i) => (
-                <div
-                  key={h.day}
-                  className="flex items-baseline justify-between py-3.5"
-                  style={i > 0 ? { borderTop: "1px solid var(--d-line)" } : undefined}
-                >
-                  <span
-                    className="text-[16px] font-medium"
-                    style={{ color: "var(--d-fg)", fontFamily: "var(--d-display)" }}
-                  >
-                    {h.day}
-                  </span>
-                  <span
-                    className="text-[15px] tabular-nums"
-                    style={{ color: h.hours === "Closed" ? "var(--d-muted)" : "var(--d-body)" }}
-                  >
-                    {h.hours}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Rise>
-          <Rise delay={0.15} className="mt-9">
-            <a
-              href="#contact"
-              className="d-press inline-block px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.1em] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ background: OXBLOOD, color: "var(--d-fg)", outlineColor: "var(--d-accent)" }}
-            >
-              Book a chair
+    <section id="services" className="scroll-mt-0 pt-20" style={{ background: OX, color: CREAM }}>
+      <div className={`${WRAP} flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 pb-6`}>
+        <h2 className="text-[24px] font-semibold md:text-[28px]">The board</h2>
+        <p className="text-[17px]">Cash or card. No upsell.</p>
+      </div>
+      <ul ref={list}>
+        {BOARD.map((b, i) => (
+          <li key={b.name} data-i={i}>
+            <a href="#contact" data-on={on === i} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} className="std-row block !outline-offset-[-6px]">
+              <span className={`${WRAP} grid grid-cols-[1fr_auto] items-center gap-x-5 py-3 md:grid-cols-[1fr_15rem_minmax(9vw,auto)] md:gap-x-8 md:py-0`}>
+                <span className="n block uppercase leading-[1.05] tracking-[-0.02em] text-[8.7vw] md:text-[min(6.5vw,8.2rem)] md:leading-[1.22]" style={OSW}>
+                  {b.name}
+                </span>
+                <span className="order-last col-span-2 text-[16px] leading-[1.4] md:order-none md:col-span-1 md:text-[17px]">{b.note}</span>
+                <span className="p block text-right uppercase leading-[1.05] tabular-nums tracking-[-0.02em] text-[9.6vw] md:text-[min(6.5vw,8.2rem)] md:leading-[1.22]" style={OSW}>
+                  {b.price}
+                </span>
+              </span>
             </a>
-          </Rise>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Walk through the shop: the photo tracks from the lamp to the chairs, then the
+// card slides up over it. The card is in normal flow, so it needs no script.
+function Shop() {
+  return (
+    <div id="about" className="relative" style={{ background: BLACK }}>
+      <Pinned length={2.3}>
+        <div className="absolute inset-y-0 left-0 w-[max(134vw,178svh)]" style={{ transform: "translate3d(calc(var(--p) * (100vw - 100%)), 0, 0)" }}>
+          <Image src={SHOP} alt="The shop: red leather chairs in a row, a mosaic tile floor and brass lamps along the mirrors" fill sizes="(min-width: 768px) 134vw, 380vw" className="object-cover" />
+        </div>
+      </Pinned>
+      <div className="relative z-10 -mt-[78svh] flex min-h-[78svh] items-start justify-end pb-[8svh]">
+        <div className="mr-auto w-[92%] px-5 py-10 md:mr-0 md:w-[min(50vw,760px)] md:px-14 md:py-14" style={{ background: CREAM, color: BLACK }}>
+          <h2 className="uppercase leading-[1.02] tracking-[-0.02em] text-[clamp(2.9rem,6vw,6.25rem)]" style={OSW}>
+            <Lines lines={["Leather, brass,", "warm light."]} />
+          </h2>
+          <p className="mt-6 max-w-[46ch] text-[18px] leading-[1.6]">
+            You sit down, the chair goes back, and nobody checks the clock. Worn leather, a hot towel, lamplight on the mirrors. It&apos;s a room you would sit in anyway. The haircut is a bonus.
+          </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Details() {
+  const spans = ["md:col-span-6", "md:col-span-3 md:mt-40", "md:col-span-3 md:mt-16"];
+  const ratios = ["aspect-[4/5] md:aspect-[5/6]", "aspect-square md:aspect-[3/5]", "aspect-square md:aspect-[4/5]"];
+  return (
+    <section id="work" className="scroll-mt-10 pt-16 md:pt-28" style={{ background: BLACK, color: CREAM }}>
+      <div className={`${WRAP} grid gap-x-6 gap-y-9 md:grid-cols-12`}>
+        {WORK.map((w, i) => (
+          <figure key={w.tag} className={spans[i % 3]}>
+            <Drift className={`relative overflow-hidden ${ratios[i % 3]}`}>
+              <div className="absolute inset-x-0 -inset-y-[8%]" style={{ transform: "translate3d(0, calc(var(--v) * 6.5%), 0)" }}>
+                <Image src={w.img} alt={w.caption} fill sizes={i ? "(min-width: 768px) 60vw, 200vw" : "(min-width: 768px) 110vw, 260vw"} className="object-cover" style={{ objectPosition: w.at, transform: `scale(${w.zoom})`, transformOrigin: w.at }} />
+              </div>
+            </Drift>
+            <figcaption className="mt-4">
+              <span className="block text-[26px] uppercase leading-[1.1]" style={OSW}>
+                {w.tag}
+              </span>
+              <span className="mt-1 block text-[16px] leading-[1.45] text-[#DACBB2]">{w.caption}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const minutes = (raw: string) => {
+  const m = raw.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
+  if (!m) return -1;
+  return ((Number(m[1]) % 12) + (m[3].toLowerCase() === "pm" ? 12 : 0)) * 60 + Number(m[2] ?? 0);
+};
+
+// Today and open/closed come from the visitor's clock, after mount.
+function Hours() {
+  const [today, setToday] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const now = new Date();
+      const d = (now.getDay() + 6) % 7;
+      const [a, b] = (HOURS[d]?.hours ?? "").split("–");
+      const t = now.getHours() * 60 + now.getMinutes();
+      setToday(d);
+      setOpen(!!b && t >= minutes(a) && t < minutes(b));
+    };
+    read();
+    const id = window.setInterval(read, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <section id="hours" className="scroll-mt-10 pb-16 pt-16 md:pb-24 md:pt-28" style={{ background: BLACK, color: CREAM }}>
+      <div className={WRAP}>
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <h2 className={BIG} style={OSW}>
+            <Lines lines={["Walk in,", "or call ahead."]} />
+          </h2>
+          <p className="max-w-[34ch] text-[18px] leading-[1.55] text-[#DACBB2]">
+            {today !== null && <strong className="block font-semibold text-[#F1E6D2]">{open ? "We're open right now." : "We're closed right now."}</strong>}
+            No appointment needed. If the pole&apos;s spinning, we&apos;re cutting.
+          </p>
+        </div>
+        <ul className="mt-10 grid md:mt-14 md:grid-cols-7">
+          {HOURS.map((h, i) => {
+            const shut = h.hours === "Closed";
+            const now = i === today;
+            return (
+              <li
+                key={h.day}
+                className="flex items-center justify-between px-4 py-3 md:h-52 md:flex-col md:items-start md:py-5"
+                style={{ background: now ? CREAM : shut ? "#251C16" : OX, color: now ? OX : CREAM, boxShadow: `inset 0 0 0 1px ${BLACK}` }}
+              >
+                <span className="text-[24px] uppercase leading-[1.1] md:text-[min(2.3vw,34px)]" style={OSW}>
+                  {h.day}
+                </span>
+                <span className="text-[17px] font-medium tabular-nums">
+                  {now && <span className="mr-2 md:mr-0 md:block">Today</span>}
+                  {h.hours}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Questions() {
+  return (
+    <section className="py-16 md:py-24">
+      <div className={WRAP}>
+        <h2 className="sr-only">Questions</h2>
+        <dl>
+          {FAQ.map((f, i) => (
+            <div key={f.q} className="grid gap-3 py-6 md:grid-cols-12 md:gap-8 md:py-8" style={{ borderTop: i ? `3px solid ${BLACK}` : undefined }}>
+              <dt className="text-[clamp(1.75rem,3vw,3rem)] uppercase leading-[1.08] tracking-[-0.01em] md:col-span-7" style={{ ...OSW, color: BLACK }}>
+                {f.q}
+              </dt>
+              <dd className="max-w-[46ch] text-[18px] leading-[1.55] md:col-span-5 md:pt-1" style={{ color: "var(--d-body)" }}>
+                {f.a}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function ContactBlock() {
+  return (
+    <section id="contact" className="grid md:min-h-[100svh] md:grid-cols-[1.35fr_1fr]" style={{ background: OX, color: CREAM }}>
+      <div className="flex flex-col justify-between gap-12 px-5 pb-10 pt-20 md:px-10 md:pt-28">
+        <h2 className="uppercase leading-[0.98] tracking-[-0.025em] text-[clamp(4.2rem,8.5vw,9.5rem)]" style={OSW}>
+          <Lines lines={["Your chair’s", "waiting."]} />
+        </h2>
+        <div>
+          <a href={TEL} className="inline-block text-[clamp(2.6rem,5.4vw,5.5rem)] leading-[1.1] tabular-nums underline decoration-2 underline-offset-[0.14em]" style={OSW}>
+            {PHONE}
+          </a>
+          <div className="mt-8 grid gap-6 text-[18px] leading-[1.5] sm:grid-cols-2">
+            <p>
+              311 Main St, Patchogue, NY
+              <br />
+              Tue–Sat, 9am–7pm
+            </p>
+            <p>
+              <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 sm:min-h-0">
+                {EMAIL}
+              </a>
+              <br />
+              Call, email, or just come by.
+            </p>
+          </div>
+          <p className="mt-10 text-[15px]">{NAME} A sample site for a made-up business.</p>
+        </div>
+      </div>
+      <Drift className="relative h-[110vw] overflow-hidden md:h-auto">
+        <div className="absolute inset-x-0 -inset-y-[7%]" style={{ transform: "translate3d(0, calc(var(--v) * 6%), 0)" }}>
+          <Image src={SHOP} alt="A red leather barber chair on the tile floor" fill sizes="(min-width: 768px) 130vw, 260vw" className="object-cover" style={{ objectPosition: "80% 50%", transform: "scale(1.18)", transformOrigin: "80% 90%" }} />
+        </div>
+      </Drift>
     </section>
   );
 }
 
 export function BarberDemo({ tier = "basic" }: { tier?: Tier }) {
   return (
-    <DemoShell accent={ACCENT} theme={THEME}>
-      <DemoHeader name={NAME} phone={PHONE} quoteLabel="Book a chair" />
-      <StickyScene image={firstBarberImage} priority>
-        <DemoHero
-          pinned
-          heroImage={firstBarberImage}
-          eyebrow="Barbershop · Patchogue"
-          line1="A good cut."
-          line2="Every time."
-          sub="Four chairs, no rush, no upsell. Book online or walk in; either way you leave sharp."
-          primaryCta="Book a chair"
-          phone={PHONE}
-          mediaLabel="Hero: the shop floor"
-          premium={tier === "premium" ? PREMIUM_HERO : undefined}
-        />
-        {/* Only the Intro rides over the pinned hero image now — the marquee
-            moved out below (it needs its own opaque band, not a see-through
-            one over a photo). */}
-        <SceneBlock>
-          <StickyReveal>
-            <div id="about" className={ANCHOR_SCROLL_CLASS}>
-              <Intro
-                eyebrow="Who we are"
-                line1="Old-school chair."
-                line2="No nonsense."
-                paragraphs={[
-                  "No app trying to upsell you pomade, no rotating stranger who's never seen your hairline. Just a good cut from the same barbers.",
-                  "Standard runs four chairs in Patchogue. Book online in a minute or walk in. If the pole's spinning, we're cutting.",
-                ]}
-                badges={[
-                  ["Cuts to shaves", "Full menu"],
-                  ["Walk-in or book", "Either works"],
-                  ["Same barbers", "Consistent"],
-                  ["Cash or card", "Easy"],
-                ]}
-              />
-            </div>
-          </StickyReveal>
-        </SceneBlock>
-      </StickyScene>
-      <div
-        style={{ background: "var(--d-bg)", borderTop: "1px solid var(--d-line)", borderBottom: "1px solid var(--d-line)" }}
-        className="py-6"
-      >
-        <DemoMarquee terms={["Cuts", "Fades", "Beards", "Shaves", "Kids"]} />
-      </div>
-      <div id="services" className={ANCHOR_SCROLL_CLASS}>
+    <DemoShell accent={OX} theme={THEME}>
+      <style>{CSS}</style>
+      <div className="std relative">
+        <Nav />
+        {tier === "premium" ? (
+          <div style={DARK}>
+            <DemoHero
+              heroImage={SHAVE}
+              eyebrow="Barbershop · Patchogue"
+              line1="A GOOD CUT."
+              line2="EVERY TIME."
+              sub="Four chairs, no rush, no upsell. Book online or walk in."
+              primaryCta="Book a chair"
+              phone={PHONE}
+              mediaLabel="Hero: the shop floor"
+              premium={PREMIUM_HERO}
+            />
+          </div>
+        ) : (
+          <Hero />
+        )}
+        <div className="std-mq" style={{ background: OX }}>
+          <DemoMarquee terms={["Cuts", "Fades", "Beards", "Shaves", "Kids"]} />
+        </div>
+        <Statement />
         <PriceBoard />
+        <Shop />
+        <Details />
+        <Hours />
+        <Questions />
+        <ContactBlock />
       </div>
-      <FullBleedBreak
-        eyebrow="The shop"
-        line1="Leather, brass,"
-        line2="and warm light."
-        paragraph="Standard is built to feel like a room you'd actually sit in: worn leather, a little brass, lamplight, and no one rushing you toward the door."
-        checklist={[
-          "Walk-ins always welcome",
-          "Book online in under a minute",
-          "Same barbers every visit",
-          "Cash or card",
-        ]}
-        cta="Book a chair"
-        mediaLabel="The shop: chairs, brass, lamplight"
-        img="/demos/barber/shop.webp"
-        // shop.webp has an out-of-focus foreground lamp filling its left
-        // third; the chairs and mirrors — the actual content — sit in the
-        // right two-thirds, so the crop favors that side instead of center.
-        imgPosition="72% 50%"
-      />
-      <div id="work" className={ANCHOR_SCROLL_CLASS}>
-        <CutMenu />
-      </div>
-      <HoursBoard />
-      <Faq
-        eyebrow="Questions"
-        line1="Straight answers."
-        line2="No surprises."
-        items={FAQ}
-      />
-      <div id="contact" className={ANCHOR_SCROLL_CLASS}>
-        <Contact
-          eyebrow="Book or visit"
-          line1="Your chair's"
-          line2="waiting."
-          copy="Book online in under a minute, call, or just come by: 311 Main St, Patchogue. If the pole's spinning, we're cutting."
-          phone={PHONE}
-          email="hello@standardbarber.demo"
-          location="311 Main St, Patchogue, NY"
-          serviceLabel="What you're booking"
-          serviceOptions={["Haircut", "Skin fade", "Beard & line-up", "Hot-towel shave", "The works", "Kids"]}
-        />
-      </div>
-      <CtaBand
-        line1="Need a cut?"
-        line2="Grab a chair."
-        cta="Book a chair"
-        phone={PHONE}
-      />
-      <DemoFooter
-        name={NAME}
-        descriptor="A four-chair barbershop: cuts, fades, beards, and hot-towel shaves."
-        area="311 Main St, Patchogue, Long Island"
-        services={["Haircut", "Skin fade", "Beard & line-up", "Hot-towel shave"]}
-        phone={PHONE}
-        email="hello@standardbarber.demo"
-        location="311 Main St, Patchogue, NY"
-        hours="Tue–Sat, 9am–7pm"
-        strip="Walk-ins Welcome · Cash or Card · Same Barbers"
-      />
       <MobileStickyCta phone={PHONE} bookLabel="Book a chair" contactId="contact" />
+      <VilasCredit />
     </DemoShell>
   );
 }
