@@ -298,13 +298,13 @@ function MowScene() {
       </div>
 
       <div className="fc-panel overflow-hidden text-white" style={{ ...passVars("0.1", 900), clipPath: mowClip } as CSSProperties}>
-        <div className="fc-grass absolute inset-x-0 -bottom-[6%] h-[172%]">
+        <div className="fc-grass absolute inset-x-0 -bottom-[6%] h-[114%]">
           <Image
-            src="/previews/firstLawnCareImage.webp"
-            alt="Close-up of thick, even, bright green grass"
+            src="/demos/lawncare/lawn-aerial.webp"
+            alt="A lawn from above, half mowed into clean diagonal stripes"
             fill
-            sizes="(min-width: 768px) 170vw, 300vh"
-            className="object-cover object-[60%_100%]"
+            sizes="(min-width: 768px) 115vw, 205vh"
+            className="object-cover object-[58%_50%]"
           />
         </div>
         <div aria-hidden className="absolute inset-0" style={{ background: "repeating-linear-gradient(90deg, rgba(9,38,2,.5) 0 12.5%, rgba(9,38,2,.24) 12.5% 25%)" }} />

@@ -72,7 +72,7 @@ const WORK = [
   { tag: "Bath", caption: "Guest bath, floating vanity & tile", img: "/previews/renovation3.7.webp" },
   { tag: "Kitchen", caption: "Galley kitchen, opened to the dining room", img: "/previews/renovation3.6.webp" },
   { tag: "Addition", caption: "Rear addition, framed & finished", img: "/previews/renovation3.3.webp" },
-  { tag: "Kitchen", caption: "Center-island kitchen, custom cabinetry & marble", img: "/demos/renovation/kitchen-traditional.webp" },
+  { tag: "Kitchen", caption: "Center-island kitchen, custom cabinetry & marble", img: "/demos/renovation/kitchen-island.webp" },
   { tag: "Exterior", caption: "Front entry & porch rebuild", img: "/previews/renovation3.5.webp" },
   { tag: "Bath", caption: "Primary bath, walk-in tile shower", img: "/previews/renovation3.2.webp" },
   { tag: "Whole-home", caption: "Cape, second-story gut & rebuild", img: "/previews/renovation3.8.webp" },

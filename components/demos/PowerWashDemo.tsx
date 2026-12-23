@@ -514,6 +514,14 @@ export function PowerWashDemo({ tier = "basic" }: { tier?: Tier }) {
         <DemoMarquee terms={["Houses", "Driveways", "Decks", "Patios", "Fences"]} />
       </div>
       <RecentJobs />
+      <DriftPhoto
+        src="/demos/powerwash/driveway-aerial.webp"
+        alt="Clean concrete driveway and paver walk from above, still drying at the edges"
+        sizes="(min-width: 768px) 100vw, 180vw"
+        className="aspect-square md:aspect-auto md:h-[84svh]"
+        position="38% 50%"
+        travel={7}
+      />
       <Questions />
       <ContactClose />
       <MobileStickyCta phone={PHONE} bookLabel="Text us" contactId="contact" />

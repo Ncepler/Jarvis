@@ -431,8 +431,8 @@ function Process() {
       </div>
       <div className="mx-auto mt-12 max-w-[1280px] md:mt-16">
         <DriftPhoto
-          src="/demos/landscaping/garden-night.webp"
-          alt="Bluestone steps lit from below, leading to a fire pit at blue hour"
+          src="/demos/landscaping/garden-dusk.webp"
+          alt="Bluestone patio at blue hour with a lit fire pit, path lights and a curved stone wall"
           sizes="(min-width: 768px) 1280px, 230vw"
           className="-mx-5 aspect-[4/5] md:mx-0 md:aspect-[16/8]"
           travel={5}
