@@ -117,7 +117,7 @@ function Nav() {
   return (
     <header className="absolute inset-x-0 top-0 z-40" style={{ color: CREAM }}>
       <div className={`${WRAP} flex items-center justify-between gap-6 pt-[68px]`}>
-        <p className="text-[15px] font-medium">Demo site</p>
+        <p className="text-[15px] font-medium">Standard Barber Co. <span className="block text-[13px] font-normal opacity-80 md:ml-2 md:inline">Demo site</span></p>
         <nav aria-label="Sections" className="hidden gap-9 text-[16px] font-medium md:flex">
           {[["Prices", "#services"], ["The shop", "#about"], ["Hours", "#hours"], ["Book", "#contact"]].map(([l, h]) => (
             <a key={h} href={h} className="py-3 underline-offset-[6px] hover:underline">

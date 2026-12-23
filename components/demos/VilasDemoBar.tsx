@@ -124,7 +124,7 @@ export function VilasDemoBar({
             href={`/start?style=${slug}&tier=${tier}`}
             className="press whitespace-nowrap rounded-full bg-accent px-3.5 py-2 text-[12px] font-semibold text-surface transition-opacity duration-200 hover:opacity-90 sm:px-4 sm:text-[13px]"
           >
-            Start with this style
+            Start<span className="max-[400px]:sr-only"> with this style</span>
           </Link>
         </div>
       </div>

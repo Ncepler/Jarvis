@@ -164,13 +164,14 @@ Goal: read a clear tier above the templates we sell (Axel's/Sallem's skeleton ×
 - **ClosingCta** (`components/sections/ClosingCta.tsx`): final oversized two-line CTA band (`COPY.closing`) → `#contact`, sits just above the form.
 - **Footer** restructured into Navigate / What we do / Contact columns (still TBD-aware on email/Instagram).
 
-#### 6.9 Demo design system — the "Axel's / Sallem" look (2026-06-19)
-The gallery demos no longer use decorative geometric shapes — they were restyled to a **full-bleed, photographic, editorial system** so they read like real hired-contractor sites instead of abstract AI pages. **The spec is `.claude/skills/local-service-design-system/SKILL.md` — read it before touching any demo, and follow its prescribed values; do not improvise demo visuals.** Key rules:
-- **The skeleton is identical on every demo; the MOOD varies per niche (SKILL §13, updated 2026-06-19).** `DemoShell` is theme-driven — it accepts a full `theme` (palette + on-accent text + hero/break scrims + base/display font + radius) and sets the `--d-*` vars every primitive reads. Renovation + landscaping pass **no** theme → the DARK default (`#0B0B0C` base, Inter Tight). Florist/bakery/power-washing/lawn-care are **LIGHT** and barber is **WARM-DARK** — each passes its §13 `theme`. NEVER the bone palette, NEVER Syne, on a demo. Light demos must keep AA text contrast (bright, not washed out). To re-mood a demo, edit its `theme` const only — never the shared primitives' structure.
-- **Zero decorative shapes** (no circles/blobs/cut-diagonals/SVG decoration). Real photo / full-bleed / editorial only. Where photos don't exist yet, use **labeled placeholders at the correct aspect ratio** (`components/demos/system.tsx` `<Media>`) — NO stock, NO AI images committed; Noah drops real photos in later.
-- **One accent per niche, ~2× a screen** (from the SKILL §9/§13 table). Big two-line headers, uppercase eyebrows with an accent tick, numbered sections, 1px hairlines, sharp radii (bakery is slightly softer, 8px).
-- **Shared primitives live in `components/demos/system.tsx`** (`DemoShell`, `DemoHeader`, `DemoHero`, `DemoMarquee`, `Intro`, `ServiceCards`, `FullBleedBreak`, `WorkGrid`, `ValueProps`, `Faq`, `Contact`, `CtaBand`, `DemoFooter`). Each demo file just composes them + its niche `theme`/copy. Section order = SKILL §6 blueprint. **No reviews wall, no invented stats** (honesty rules, §7 + SKILL §11/§12).
-- All 7 demos (renovation + the original 6) follow this; **renovation (`RenovationDemo.tsx`, "Maple & Main Renovation Co.") is the reference build** — match its quality.
+#### 6.9 Demo design (rebuilt 2026-12-23, replaces the one-skeleton system)
+Noah called the old demos stale: nine sites on one skeleton, photos under a haze. Each demo now has its own art direction, palette, type and ONE signature moment. Do not pull them back onto a shared layout.
+- **Shared pieces:** `components/demos/motion.tsx` (`Pinned` gives `--p`, `Drift` gives `--v`, `DriftPhoto`, `Lines`) for all scroll motion; `system.tsx` for the shell, theme vars, before/after slider, sticky phone bar and credit. At most two pinned scenes a page.
+- **Rules:** photos full colour, never hazed; no decorative shapes, no repeated eyebrow + grid sections, no giant footer wordmark; reduced motion and no-JS show everything.
+- **Intake contract:** the arrays named in `lib/templates.ts` must stay plain literals in each demo file. `/start` parses them out of the source.
+- **Tiers:** `basic` = still hero, `premium` = the video/scroll hero.
+- **Images:** Higgsfield images are allowed on demos (Noah, 2026-12-23). Never for client screenshots (§7).
+- `.claude/skills/local-service-design-system/SKILL.md` still governs honesty, copy and accessibility; its layout blueprint (§6) and per-niche palettes (§13) describe the old demos.
 
 ### 6.1 Hero
 - Full viewport, dark, type-led. The wordmark is huge and centered, one quiet positioning line + one CTA ("See the work" → `#work`). Everything around the reveal stays silent.

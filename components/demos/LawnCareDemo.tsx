@@ -1,69 +1,47 @@
 "use client";
 
-// Style demo — a lawn-care homepage in the fresh-daylight "Fresh Cut" mood
-// (SKILL §13e + §14g): fresh off-white, grass-green accent, a friendly
-// grotesque, sunny photography. Lawn care is a recurring-PLAN business and the
-// whole funnel is "get a price," so "what we do" is plan tier cards plus a live
-// instant-estimate widget, and "what we handle" is a plain ruled list — not a
-// photo grid we don't have real photos for yet. "Fresh Cut Lawn Co." is a
-// sample brand for the demo, not a client.
+// Style demo: "Fresh Cut Lawn Co.", a friendly neighborhood mowing service
+// with one graphic idea: the mown stripe. Green bars roll off the hero photo
+// like a mower working the lawn, and the signature scene uses eight alternating
+// passes (up one, down the next) as a real clip-path to cut from page to grass
+// to plans. The plans are three flush stripes, the estimator is the middle of
+// the page. Chunky soft serif over grass green, sun yellow kept for prices and
+// the last call. A sample brand, not a client.
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useReducedMotion } from "motion/react";
-import {
-  ANCHOR_SCROLL_CLASS,
-  Contact,
-  CtaBand,
-  DemoFooter,
-  DemoHeader,
-  DemoHero,
-  DemoMarquee,
-  DemoShell,
-  type DemoTheme,
-  Eyebrow,
-  Faq,
-  Intro,
-  MobileStickyCta,
-  Rise,
-  Section,
-  SceneBlock,
-  StickyReveal,
-  StickyScene,
-  TwoLine,
-} from "./system";
+import Image from "next/image";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ANCHOR_SCROLL_CLASS, DemoMarquee, DemoShell, type DemoTheme, MobileStickyCta, VilasCredit } from "./system";
+import { Drift, Lines, Pinned } from "./motion";
 import { LawnCareScrollHero } from "./LawnCareScrollHero";
 import type { Tier } from "./VilasDemoBar";
 
-const ACCENT = "#4E9A4A"; // fresh grass green
+const ACCENT = "#2C7A12"; // mid stripe of the lawn
 
-// Fresh daylight lawn-care mood (SKILL §13e).
 const THEME: DemoTheme = {
-  bg: "#F6F8F1", // soft fresh off-white, faint green
+  bg: "#F3F8EA",
   surface: "#FFFFFF",
-  fg: "#1C2417", // deep grass near-black
-  body: "#515B47", // muted olive-gray
-  muted: "#8E9882", // sage gray
-  line: "#E5EBDB", // light green hairline
+  fg: "#12330B",
+  body: "#2F4728",
+  muted: "#566B4E",
+  line: "#CFE0BD",
   accent: ACCENT,
   onAccent: "#FFFFFF",
-  font: "var(--font-tight)", // friendly grotesque, no serif
-  radius: "6px", // lawncare/powerwash personality tier (SKILL §7): 12/6/3
-  radiusLg: "12px",
-  radiusSm: "3px",
-  heroScrim: "linear-gradient(180deg, rgba(246,248,241,.1), rgba(246,248,241,.76))",
-  breakScrim: "linear-gradient(180deg, rgba(246,248,241,.38), rgba(246,248,241,.85))",
+  font: "var(--font-tight)",
+  display: "var(--font-fraunces)",
+  radius: "10px",
 };
+
+const DEEP = "#12330B";
+const DARK = "#236A0D";
+const LIGHT = "#2F8314";
+const SUN = "#FFCB2E";
+
 const PHONE = "(516) 555-0148";
+const TEL = `tel:+1${PHONE.replace(/\D/g, "")}`;
+const SMS = TEL.replace("tel:", "sms:");
+const EMAIL = "hello@freshcut.demo";
 const NAME = "Fresh Cut Lawn Co.";
 
-// ── HERO BACKGROUND IMAGE ────────────────────────────────────────────────
-// Real photo (2026-09-27 photo pass): a striped, dew-lit front lawn at a
-// white Colonial, the actual look this niche sells. Replaces an earlier
-// placeholder shot that was a generic close-up of grass with apartment
-// buildings in the background — the wrong setting entirely for this niche.
-const firstLawnCareImage = "/demos/lawncare/hero-lawn.webp";
-
-// Recurring plans, laid out like pricing tiers (§14g). Starting prices, clear.
 const PLANS = [
   {
     name: "Basic Mow",
@@ -91,8 +69,7 @@ const PLANS = [
   },
 ];
 
-// What the crew handles, season by season — shown as a plain ruled list
-// rather than a photo grid, since no real job photos exist yet (§10).
+// What the crew handles, season by season: one stripe each.
 const SEASONS = [
   { tag: "Mowing", caption: "Weekly cut with clean edges" },
   { tag: "Stripes", caption: "Straight mow lines, front to back" },
@@ -110,105 +87,10 @@ const FAQ = [
   { q: "Are you insured?", a: "Yes, fully insured. Happy to send proof before your first visit." },
 ];
 
-// ── Service plans — pricing tiers, one visually lifted as most picked (§14g).
-// The cards are a plain pricing display, not a selectable/toggle group — each
-// CTA is a plain link to #freshcut-contact, not a state change — so there is
-// no shared-highlight `layoutId` here (that pattern belongs to an actual
-// selection interaction, which this data doesn't have; see the gate report).
-function PlanCards() {
-  return (
-    <Section className="!py-16 md:!py-[120px] relative overflow-hidden">
-      {/* Mow-stripe motif (§14g signature detail #3) — a purely decorative,
-          NEVER-animated band referencing lawn-stripe mowing. Two-tone
-          repeating diagonal at ~2.5% contrast against the section
-          background; static forever, no drift, no scroll-tie. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(135deg, transparent 0px, transparent 56px, rgba(0,0,0,0.025) 56px, rgba(0,0,0,0.025) 112px)",
-        }}
-      />
-      <div className="relative z-10">
-        <Rise>
-          <Eyebrow>What we do</Eyebrow>
-          <div className="mt-5">
-            <TwoLine a="Pick a plan." b="We handle the rest." />
-          </div>
-        </Rise>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {PLANS.map((p, i) => (
-            <Rise key={p.name} delay={Math.min(i * 0.08, 0.2)}>
-              <div
-                className={`relative flex h-full flex-col p-7 transition-transform duration-300 ${
-                  p.popular ? "md:-translate-y-4 d-float" : ""
-                }`}
-                style={{
-                  background: "var(--d-surface)",
-                  border: "1px solid var(--d-line)",
-                  borderTop: p.popular ? "1px solid var(--d-accent)" : undefined,
-                  borderRadius: "var(--d-radius)",
-                  zIndex: p.popular ? 10 : 1,
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[19px] font-semibold md:text-[22px]" style={{ color: "var(--d-fg)" }}>
-                    {p.name}
-                  </h3>
-                  {p.popular && (
-                    <span
-                      className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]"
-                      style={{ background: "var(--d-accent)", color: "var(--d-onaccent)", borderRadius: "var(--d-radius)" }}
-                    >
-                      Most picked
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2 text-[15px]" style={{ color: "var(--d-body)" }}>
-                  {p.blurb}
-                </p>
-                <p className="mt-5">
-                  <span className="text-[28px] font-bold md:text-[32px]" style={{ color: "var(--d-fg)" }}>
-                    {p.price}
-                  </span>{" "}
-                  <span className="text-[14px]" style={{ color: "var(--d-muted)" }}>
-                    {p.unit}
-                  </span>
-                </p>
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {p.includes.map((inc) => (
-                    <li key={inc} className="flex items-start gap-2.5 text-[15px]" style={{ color: "var(--d-body)" }}>
-                      <span style={{ color: "var(--d-accent)" }}>✓</span>
-                      {inc}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="#freshcut-contact"
-                  className="d-press mt-7 inline-block px-5 py-3 text-center text-[14px] font-semibold"
-                  style={
-                    p.popular
-                      ? { background: "var(--d-accent)", color: "var(--d-onaccent)" }
-                      : { border: "1px solid var(--d-line)", color: "var(--d-fg)" }
-                  }
-                >
-                  Start this plan
-                </a>
-              </div>
-            </Rise>
-          ))}
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-// ── Instant estimate — size × frequency → live rough price (§14g). ───────────
 const SIZES = [
   { label: "Small", note: "Up to ¼ acre", base: 40 },
-  { label: "Medium", note: "¼ – ½ acre", base: 55 },
-  { label: "Large", note: "½ acre +", base: 75 },
+  { label: "Medium", note: "¼ to ½ acre", base: 55 },
+  { label: "Large", note: "½ acre and up", base: 75 },
 ];
 const FREQ = [
   { label: "Weekly", mult: 1 },
@@ -216,347 +98,524 @@ const FREQ = [
 ];
 const round5 = (n: number) => Math.round(n / 5) * 5;
 
-// Custom range-slider chrome for the "Lawn size" control (§14g signature
-// detail #2). Scoped to this one class name so it never leaks outside this
-// file — accent fill up to the thumb, plain line-color track beyond it, a
-// 28px thumb that scales to 1.1 on a real press only. The value itself stays
-// a plain 3-step native <input type="range">, so drag tracking is the
-// browser's own 1:1 pointer mapping — nothing here reimplements dragging.
-function EstimateRangeStyles() {
+const NAV = [
+  ["About", "#about"],
+  ["Plans", "#services"],
+  ["Estimate", "#estimate"],
+  ["What we do", "#work"],
+] as const;
+
+const FAT: CSSProperties = { fontFamily: "var(--d-display)", fontWeight: 800, letterSpacing: "-0.045em", lineHeight: 0.88 };
+const FOCUS = "outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-current";
+
+// ── The mower. Eight passes; odd ones run up, even ones run down. Each pass i
+// has its own progress var, and one polygon walks all eight, so photo, type and
+// color are cut by the same clip.
+const PASSES = 8;
+const passVars = (start: string, speed: number, reverse = false) =>
+  Object.fromEntries(
+    Array.from({ length: PASSES }, (_, i) => {
+      const order = reverse ? PASSES - 1 - i : i;
+      return [`--t${i}`, `clamp(0%, calc((var(--p) - ${start}) * ${speed}% - ${order * 26}%), 100%)`];
+    }),
+  );
+const mowClip = (() => {
+  const x = (i: number) => `${(i * 100) / PASSES}%`;
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let i = 0; i < PASSES; i++) {
+    const down = i % 2 === 0;
+    const t = down ? "0%" : `calc(100% - var(--t${i}))`;
+    const b = down ? `var(--t${i})` : "100%";
+    top.push(`${x(i)} ${t}`, `${x(i + 1)} ${t}`);
+    bottom.unshift(`${x(i + 1)} ${b}`, `${x(i)} ${b}`);
+  }
+  return `polygon(${[...top, ...bottom].join(", ")})`;
+})();
+
+const stripes = (a: string, b: string): CSSProperties => ({
+  background: `repeating-linear-gradient(90deg, ${a} 0 12.5vw, ${b} 12.5vw 25vw)`,
+});
+
+const FC_CSS = `
+@keyframes fc-down { to { transform: translateY(101%); } }
+@keyframes fc-up { to { transform: translateY(-101%); } }
+.fc-bar { animation: fc-down 1150ms cubic-bezier(.76,0,.24,1) forwards; }
+.fc-bar:nth-child(even) { animation-name: fc-up; }
+@keyframes fc-settle { from { transform: scale(1.08); } }
+.fc-settle { animation: fc-settle 1800ms cubic-bezier(.16,1,.3,1) both; }
+
+.fc-panel { position: absolute; inset: 0; }
+.fc-drop { transform: translateY(calc(var(--p) * -6svh)); }
+.fc-grass { transform: translateY(calc((var(--p) - .45) * -9%)) scale(1.02); }
+
+.fc-mq .d-marquee-mask { border: 0 !important; padding-block: 18px 24px; }
+.fc-mq .d-marquee-track span span span:first-child { font-family: var(--d-display); font-weight: 800; font-size: clamp(38px, 5vw, 76px); letter-spacing: -.045em; line-height: 1.05; color: var(--d-accent) !important; padding-inline: .35em; }
+.fc-mq .d-marquee-track span span span:last-child { display: none; }
+
+/* plans: each stripe is mown in from its own end as it scrolls up */
+@media (min-width: 768px) {
+  .fc-plan { --g: clamp(0%, calc((var(--v) + .82) * 210% - var(--i) * 22%), 100%); }
+  .fc-plan[data-dir="down"] { clip-path: inset(0 0 calc(100% - var(--g)) 0); }
+  .fc-plan[data-dir="up"] { clip-path: inset(calc(100% - var(--g)) 0 0 0); }
+}
+
+.fc-lot { transition: transform 260ms cubic-bezier(.16,1,.3,1), box-shadow 200ms ease; }
+.fc-lot:active { transform: scale(.97); }
+.fc-yard { transition: background-size 500ms cubic-bezier(.16,1,.3,1), filter 250ms ease; }
+@keyframes fc-tick { from { transform: translateY(105%); } }
+.fc-price { display: inline-block; animation: fc-tick 520ms cubic-bezier(.16,1,.3,1) both; }
+.fc-thumb { transition: transform 320ms cubic-bezier(.76,0,.24,1); }
+
+.fc-season .fc-word { transition: transform 500ms cubic-bezier(.16,1,.3,1); }
+@media (hover: hover) {
+  .fc-season:hover .fc-word { transform: translateY(-14px); }
+  .fc-btn:hover { filter: brightness(1.08); }
+  .fc-link:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+}
+.fc-btn { transition: filter 180ms ease, transform 160ms ease; }
+.fc-faq summary { list-style: none; cursor: pointer; }
+.fc-faq summary::-webkit-details-marker { display: none; }
+.fc-plus { transition: transform 220ms cubic-bezier(.16,1,.3,1); }
+.fc-faq[open] .fc-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-bar { display: none; }
+  .fc-settle, .fc-price { animation: none; }
+  .fc-lot, .fc-yard, .fc-thumb, .fc-word, .fc-plus { transition: none !important; }
+  FLAT
+}
+@media (scripting: none) { FLAT }
+`.replaceAll(
+  "FLAT",
+  `.fc-mow.dm-pinned { height: auto; }
+  .fc-mow > div { position: static; height: auto; overflow: visible; }
+  .fc-mow .fc-panel { position: relative; clip-path: none !important; min-height: 76svh; }
+  .fc-drop, .fc-grass { transform: none; }`,
+);
+
+function Btn({ href, children, tone = "sun" }: { href: string; children: ReactNode; tone?: "sun" | "deep" | "white" }) {
+  const c = { sun: [SUN, DEEP], deep: [DEEP, "#fff"], white: ["#fff", DEEP] }[tone];
   return (
-    <style>{`
-      .lawncare-range {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 100%;
-        height: 4px;
-        border-radius: 999px;
-        background: linear-gradient(to right, var(--d-accent) var(--range-fill, 50%), var(--d-line) var(--range-fill, 50%));
-        outline: none;
-        cursor: pointer;
-      }
-      .lawncare-range::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: var(--d-accent);
-        border: 3px solid var(--d-surface);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-        transition: transform var(--d-dur-press, 160ms) var(--d-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
-      }
-      .lawncare-range::-moz-range-thumb {
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: var(--d-accent);
-        border: 3px solid var(--d-surface);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-        transition: transform var(--d-dur-press, 160ms) var(--d-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
-      }
-      .lawncare-range::-moz-range-track {
-        height: 4px;
-        border-radius: 999px;
-        background: var(--d-line);
-      }
-      .lawncare-range::-moz-range-progress {
-        height: 4px;
-        border-radius: 999px;
-        background: var(--d-accent);
-      }
-      .lawncare-range:active::-webkit-slider-thumb {
-        transform: scale(1.1);
-      }
-      .lawncare-range:active::-moz-range-thumb {
-        transform: scale(1.1);
-      }
-      .lawncare-range:focus-visible {
-        outline: 2px solid var(--d-accent);
-        outline-offset: 4px;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .lawncare-range::-webkit-slider-thumb,
-        .lawncare-range::-moz-range-thumb {
-          transition: none;
-        }
-      }
-    `}</style>
+    <a
+      href={href}
+      className={`fc-btn d-press inline-flex min-h-[56px] items-center justify-center whitespace-nowrap px-7 text-[17px] font-bold tracking-[-0.01em] ${FOCUS}`}
+      style={{ background: c[0], color: c[1], borderRadius: "var(--d-radius)" }}
+    >
+      {children}
+    </a>
   );
 }
 
-function EstimateWidget() {
-  const reducedMotion = useReducedMotion();
+function Nav({ over }: { over: boolean }) {
+  return (
+    <header
+      className={`${over ? "absolute inset-x-0 top-0 pb-12" : "relative pb-4"} z-40 px-5 pt-[72px] md:px-10`}
+      style={over ? { color: "#fff", background: "linear-gradient(180deg, rgba(12,34,8,.7) 35%, transparent)" } : { color: "var(--d-fg)" }}
+    >
+      <div className="flex items-center justify-between gap-5">
+        <a href="#home" className={`flex min-h-[44px] items-center gap-3 ${FOCUS}`}>
+          <span className="flex flex-col gap-x-3 gap-y-1 sm:flex-row sm:items-baseline">
+          <span className="text-[23px] md:text-[29px]" style={{ ...FAT, letterSpacing: "-0.035em", lineHeight: 1 }}>
+            {NAME}
+          </span>
+          <span className="whitespace-nowrap text-[13px] leading-none opacity-90">Demo build</span>
+          </span>
+        </a>
+        <nav aria-label="Section" className="hidden gap-8 text-[16px] font-semibold lg:flex">
+          {NAV.map(([label, href]) => (
+            <a key={href} href={href} className={`fc-link py-3 ${FOCUS}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <a href={TEL} className={`fc-link shrink-0 py-3 text-[17px] font-bold tabular-nums ${FOCUS}`}>
+          <span className="sm:hidden">Call</span>
+          <span className="hidden sm:inline">{PHONE}</span>
+        </a>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden text-white">
+      <div className="fc-settle absolute inset-0">
+        <Image
+          src="/demos/lawncare/hero-lawn.webp"
+          alt="Freshly striped front lawn leading to a white colonial house in low sun"
+          fill
+          priority
+          sizes="(min-width: 768px) 100vw, 180vh"
+          className="object-cover object-[46%_50%]"
+        />
+      </div>
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[52%]"
+        style={{ background: "linear-gradient(0deg, rgba(14,44,6,.82) 0%, rgba(14,44,6,.5) 50%, transparent)" }}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 flex">
+        {Array.from({ length: PASSES }, (_, i) => (
+          <div key={i} className="fc-bar h-full flex-1" style={{ background: i % 2 ? LIGHT : DARK, animationDelay: `${120 + i * 75}ms`, marginRight: -1 }} />
+        ))}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 px-5 pb-8 md:px-10 md:pb-9">
+        <h1
+          className="whitespace-nowrap text-[18.2vw] md:flex md:gap-[0.24em] md:text-[10vw] lg:text-[10.3vw]"
+          style={{ ...FAT, letterSpacing: "-0.055em", lineHeight: 0.84 }}
+        >
+          <Lines load delay={620} lines={["Your lawn,"]} />
+          <Lines load delay={760} lines={["handled."]} />
+        </h1>
+        <div className="mt-7 flex flex-col items-start gap-6 md:mt-9 md:flex-row-reverse md:items-center md:justify-between md:pr-20">
+          <Btn href={SMS}>Text a photo, get a price</Btn>
+          <p className="max-w-[44ch] pr-14 text-[17px] font-medium leading-[1.45] md:pr-0 md:text-[20px]">
+            Weekly mowing, cleanups and edging on the South Shore. Same crew every week, no contracts.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MowScene() {
+  return (
+    <Pinned id="about" length={2.8} className="fc-mow">
+      <div className="fc-panel flex items-center" style={{ background: "var(--d-bg)" }}>
+        <div className="fc-drop w-full px-5 md:px-10">
+          <h2 className="text-[clamp(60px,12.4vw,212px)]" style={{ ...FAT, color: "var(--d-accent)" }}>
+            Show up.
+            <br />
+            Cut it right.
+          </h2>
+          <p className="mt-8 max-w-[46ch] text-[19px] leading-[1.5] md:ml-auto md:mr-[6vw] md:mt-10 md:text-[22px]" style={{ color: "var(--d-fg)" }}>
+            Lawn care isn&apos;t complicated. It&apos;s whether the crew shows up, does it right, and you never have to
+            chase them. That&apos;s the whole job.
+          </p>
+        </div>
+      </div>
+
+      <div className="fc-panel overflow-hidden text-white" style={{ ...passVars("0.1", 900), clipPath: mowClip } as CSSProperties}>
+        <div className="fc-grass absolute inset-x-0 -bottom-[6%] h-[172%]">
+          <Image
+            src="/previews/firstLawnCareImage.webp"
+            alt="Close-up of thick, even, bright green grass"
+            fill
+            sizes="(min-width: 768px) 170vw, 300vh"
+            className="object-cover object-[60%_100%]"
+          />
+        </div>
+        <div aria-hidden className="absolute inset-0" style={{ background: "repeating-linear-gradient(90deg, rgba(9,38,2,.5) 0 12.5%, rgba(9,38,2,.24) 12.5% 25%)" }} />
+        <ul className="relative flex h-full min-h-[76svh] flex-col justify-center gap-[0.14em] px-5 text-[clamp(47px,8.6vw,148px)] md:px-10" style={{ ...FAT, lineHeight: 0.96 }}>
+          <li>Same crew.</li>
+          <li>Every week.</li>
+          <li>Skip anytime.</li>
+          <li style={{ color: SUN }}>Fully insured.</li>
+        </ul>
+      </div>
+
+      <div
+        className="fc-panel flex flex-col justify-end text-white"
+        style={{ ...passVars("0.58", 900, true), clipPath: mowClip, ...stripes(DARK, LIGHT) } as CSSProperties}
+      >
+        <div className="px-5 pb-[14svh] md:px-10 md:pb-[9svh]">
+          <h2 className="text-[clamp(64px,13.4vw,230px)]" style={FAT}>
+            Pick a plan.
+            <br />
+            We’ll mow.
+          </h2>
+          <p className="mt-7 max-w-[44ch] text-[19px] leading-[1.45] md:text-[22px]">
+            Three ways to do it, all week to week. A firm price up front, and no contract to trap you if we don&apos;t earn it.
+          </p>
+        </div>
+      </div>
+    </Pinned>
+  );
+}
+
+const PLAN_LOOK = [
+  { bg: "#DDF0C4", fg: DEEP, price: DEEP, dir: "down" },
+  { bg: LIGHT, fg: "#FFFFFF", price: SUN, dir: "up" },
+  { bg: DEEP, fg: "#F3F8EA", price: "#F3F8EA", dir: "down" },
+] as const;
+
+function Plans() {
+  return (
+    <section id="services" className={ANCHOR_SCROLL_CLASS} aria-label="Plans">
+      <Drift className="grid md:grid-cols-3">
+        {PLANS.map((p, i) => {
+          const k = PLAN_LOOK[i % PLAN_LOOK.length];
+          const [from, amount] = p.price.split(" ");
+          return (
+            <article
+              key={p.name}
+              data-dir={k.dir}
+              className="fc-plan flex flex-col px-5 py-12 md:min-h-[86svh] md:px-10 md:py-14"
+              style={{ background: k.bg, color: k.fg, "--i": i } as CSSProperties}
+            >
+              <h3 className="text-[clamp(38px,3.6vw,60px)]" style={{ ...FAT, lineHeight: 0.95 }}>
+                {p.name}
+              </h3>
+              <p className="mt-3 text-[18px] font-medium">
+                {p.blurb}
+                {p.popular && <strong className="font-extrabold"> Most picked.</strong>}
+              </p>
+              <p className="mt-10 md:mt-auto md:pt-14">
+                <span className="block text-[18px] font-semibold">{amount ? from : ""}</span>
+                <span className="text-[112px] md:text-[clamp(80px,12.2vw,212px)] tabular-nums" style={{ ...FAT, lineHeight: 0.84, color: k.price }}>
+                  {amount ?? p.price}
+                </span>
+                <span className="ml-2 whitespace-nowrap text-[18px] font-semibold md:ml-0 md:block xl:ml-2 xl:inline">{p.unit}</span>
+              </p>
+              <ul className="mt-8 space-y-1.5 text-[18px] font-medium leading-[1.4] md:min-h-[96px]">
+                {p.includes.map((inc) => (
+                  <li key={inc}>{inc}</li>
+                ))}
+              </ul>
+              <div className="mt-8">
+                <Btn href="#freshcut-contact" tone={p.popular ? "sun" : i === 0 ? "deep" : "white"}>
+                  Start {p.name}
+                </Btn>
+              </div>
+            </article>
+          );
+        })}
+      </Drift>
+    </section>
+  );
+}
+
+// ── Instant estimate: lot size x frequency, one very large number.
+const LOT_SIZE = ["46%", "70%", "100%"]; // the drawn yard grows with the lot
+
+function Estimate() {
   const [size, setSize] = useState(1);
   const [freq, setFreq] = useState(0);
   const per = round5(SIZES[size].base * FREQ[freq].mult);
 
-  // Crossfade-blur mask on the price number when it changes (Emil Kowalski's
-  // "mask the cut" technique) — never a counting-up animation. The number
-  // itself swaps instantly; a brief blur+fade hides the jump, then clears.
-  // Size/frequency only ever have 3×2 = 6 possible states, so this is a
-  // bounded, occasional change — never the "100+/day" case that should skip
-  // animation entirely.
-  const [priceUnsettled, setPriceUnsettled] = useState(false);
-  const prevPer = useRef(per);
-  useEffect(() => {
-    if (prevPer.current === per) return;
-    prevPer.current = per;
-    setPriceUnsettled(true);
-    const holdMs = reducedMotion ? 0 : 150;
-    const t = setTimeout(() => setPriceUnsettled(false), holdMs);
-    return () => clearTimeout(t);
-  }, [per, reducedMotion]);
-  const priceTransitionMs = reducedMotion ? 0 : 150;
-
   return (
-    <Section dark className="!py-14 md:!py-[100px]">
-      <EstimateRangeStyles />
-      <Rise>
-        <Eyebrow>Instant estimate</Eyebrow>
-        <div className="mt-5">
-          <TwoLine a="A price" b="in ten seconds." />
-        </div>
-      </Rise>
-      <div className="mt-12 grid gap-10 md:grid-cols-[1fr_0.8fr] md:gap-14">
-        <Rise>
-          <div className="space-y-8">
-            <div>
-              <div className="flex items-baseline justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--d-muted)" }}>
-                  Lawn size
-                </p>
-                <span className="text-[13px] font-semibold" style={{ color: "var(--d-fg)" }}>
-                  {SIZES[size].label}
-                  <span className="font-normal" style={{ color: "var(--d-muted)" }}> · {SIZES[size].note}</span>
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={SIZES.length - 1}
-                step={1}
-                value={size}
-                onChange={(e) => setSize(Number(e.target.value))}
-                aria-label="Lawn size"
-                aria-valuetext={`${SIZES[size].label}, ${SIZES[size].note}`}
-                className="lawncare-range mt-4 block"
-                style={{ "--range-fill": `${(size / (SIZES.length - 1)) * 100}%` } as CSSProperties}
-              />
-              <div className="mt-2.5 flex justify-between text-[11px] font-medium" style={{ color: "var(--d-muted)" }}>
-                {SIZES.map((s) => (
-                  <span key={s.label}>{s.label}</span>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--d-muted)" }}>
-                How often
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {FREQ.map((f, i) => (
-                  <button
-                    key={f.label}
-                    type="button"
-                    onClick={() => setFreq(i)}
-                    aria-pressed={i === freq}
-                    className="d-press px-4 py-2.5 text-[15px] font-semibold transition-colors"
+    <section id="estimate" className={`px-5 py-16 md:px-10 md:py-24 ${ANCHOR_SCROLL_CLASS}`} style={{ background: "var(--d-bg)" }}>
+      <div className="grid items-stretch gap-10 md:grid-cols-12 md:gap-12">
+        <div className="md:col-span-7">
+          <h2 className="text-[clamp(46px,5.6vw,94px)]" style={{ ...FAT, color: "var(--d-fg)" }}>
+            <Lines lines={["Got a yard?", "Here’s your price."]} />
+          </h2>
+
+          <fieldset className="mt-10 md:mt-12">
+            <legend className="text-[18px] font-bold" style={{ color: "var(--d-fg)" }}>
+              How big is it?
+            </legend>
+            <div className="mt-4 grid grid-cols-3 gap-3 md:gap-4">
+              {SIZES.map((s, i) => {
+                const on = i === size;
+                return (
+                  <label
+                    key={s.label}
+                    className="fc-lot relative flex cursor-pointer flex-col bg-white p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-4 md:p-4"
                     style={{
-                      background: i === freq ? "var(--d-accent)" : "transparent",
-                      color: i === freq ? "var(--d-onaccent)" : "var(--d-body)",
-                      border: `1px solid ${i === freq ? "var(--d-accent)" : "var(--d-line)"}`,
                       borderRadius: "var(--d-radius)",
+                      boxShadow: on ? `inset 0 0 0 4px ${DEEP}` : "inset 0 0 0 1px var(--d-line)",
+                      outlineColor: DEEP,
                     }}
                   >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+                    <input type="radio" name="fc-size" checked={on} onChange={() => setSize(i)} className="absolute h-px w-px opacity-0" />
+                    <span aria-hidden className="flex aspect-[5/4] items-end">
+                      <span
+                        className="fc-yard block"
+                        style={{
+                          width: LOT_SIZE[i],
+                          height: LOT_SIZE[i],
+                          borderRadius: 5,
+                          background: `repeating-linear-gradient(90deg, ${LIGHT} 0 16px, #58A834 16px 32px)`,
+                          filter: on ? "none" : "saturate(.35) brightness(1.25)",
+                        }}
+                      />
+                    </span>
+                    <span className="mt-3 text-[clamp(20px,1.9vw,28px)]" style={{ ...FAT, letterSpacing: "-0.03em", lineHeight: 1, color: "var(--d-fg)" }}>
+                      {s.label}
+                    </span>
+                    <span className="mt-1.5 text-[14px] leading-[1.3] md:text-[16px]">{s.note}</span>
+                  </label>
+                );
+              })}
             </div>
-          </div>
-        </Rise>
-        <Rise delay={0.1}>
-          <div
-            className="flex h-full flex-col justify-between p-7"
-            style={{ background: "var(--d-surface)", border: "1px solid var(--d-line)", borderRadius: "var(--d-radius)" }}
-          >
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--d-muted)" }}>
-                Roughly
-              </p>
-              <p
-                className="mt-3 text-[40px] font-bold leading-none"
-                style={{
-                  color: "var(--d-fg)",
-                  filter: priceUnsettled ? "blur(2px)" : "blur(0px)",
-                  opacity: priceUnsettled ? 0.7 : 1,
-                  transition: `filter ${priceTransitionMs}ms var(--d-ease-out, cubic-bezier(0.23,1,0.32,1)), opacity ${priceTransitionMs}ms var(--d-ease-out, cubic-bezier(0.23,1,0.32,1))`,
-                }}
-              >
-                ${per}
-                <span className="text-[18px] font-medium" style={{ color: "var(--d-muted)" }}>
-                  {" "}/ visit
+          </fieldset>
+
+          <fieldset className="mt-8">
+            <legend className="text-[18px] font-bold" style={{ color: "var(--d-fg)" }}>
+              How often?
+            </legend>
+            <div className="relative mt-4 grid grid-cols-2 bg-white p-1.5" style={{ borderRadius: 14, boxShadow: "inset 0 0 0 1px var(--d-line)" }}>
+              <span
+                aria-hidden
+                className="fc-thumb absolute inset-y-1.5 left-1.5 w-[calc(50%-6px)]"
+                style={{ background: DEEP, borderRadius: "var(--d-radius)", transform: `translateX(${freq * 100}%)` }}
+              />
+              {FREQ.map((f, i) => (
+                <label
+                  key={f.label}
+                  className="relative flex min-h-[60px] cursor-pointer items-center justify-center text-[19px] font-bold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-4"
+                  style={{ color: i === freq ? "#fff" : "var(--d-fg)", outlineColor: DEEP }}
+                >
+                  <input type="radio" name="fc-freq" checked={i === freq} onChange={() => setFreq(i)} className="absolute h-px w-px opacity-0" />
+                  {f.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div className="flex flex-col justify-between gap-8 overflow-hidden px-6 py-8 md:col-span-5 md:px-9 md:py-10" style={{ background: SUN, color: DEEP, borderRadius: 18 }}>
+          <p className="text-[19px] font-bold">Roughly</p>
+          <div>
+            <output aria-live="polite" className="block">
+              <span className="block overflow-hidden pb-[0.05em] text-[clamp(140px,17.6vw,300px)] tabular-nums" style={{ ...FAT, letterSpacing: "-0.07em", lineHeight: 0.84, marginLeft: "-0.03em" }}>
+                <span key={per} className="fc-price">
+                  ${per}
                 </span>
-              </p>
-              <p className="mt-3 text-[13px]" style={{ color: "var(--d-muted)" }}>
-                Rough estimate, not a quote. Text a photo and we&apos;ll confirm a firm number that night.
-              </p>
-            </div>
-            <a
-              href="#freshcut-contact"
-              className="d-press mt-7 inline-block px-6 py-3.5 text-center text-[14px] font-semibold"
-              style={{ background: "var(--d-accent)", color: "var(--d-onaccent)" }}
-            >
-              Lock in this price →
-            </a>
+              </span>
+              <span className="mt-3 block text-[22px] font-bold tracking-[-0.02em]">
+                a visit, {FREQ[freq].label.toLowerCase()}, {SIZES[size].label.toLowerCase()} lawn
+              </span>
+            </output>
           </div>
-        </Rise>
+          <div>
+            <Btn href="#freshcut-contact" tone="deep">
+              Lock in this price
+            </Btn>
+            <p className="mt-5 max-w-[42ch] text-[16px] font-medium leading-[1.45]">
+              A rough estimate, not a quote. Text a photo and we&apos;ll confirm a firm number that night.
+            </p>
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
-// ── What we handle — a plain ruled list built from the six service/season
-// entries (replaces a photo work-grid we don't have real job photos for). ────
-function SeasonList() {
+function Seasons() {
   return (
-    <Section className="!py-20 md:!py-[150px]">
-      <Rise>
-        <Eyebrow>What we handle</Eyebrow>
-        <div className="mt-5">
-          <TwoLine a="One call," b="every season." />
-        </div>
-      </Rise>
-      <div className="mt-12" style={{ borderTop: "1px solid var(--d-line)" }}>
+    <section id="work" className={ANCHOR_SCROLL_CLASS} style={{ background: DEEP }} aria-labelledby="fc-seasons">
+      <h2 id="fc-seasons" className="sr-only">
+        What we handle, every season
+      </h2>
+      <ul className="grid text-white md:h-[78svh] md:min-h-[560px] md:grid-cols-6">
         {SEASONS.map((s, i) => (
-          <Rise key={s.tag} delay={Math.min(i * 0.05, 0.3)}>
-            <div
-              className="flex flex-wrap items-center justify-between gap-3 py-6 md:py-7"
-              style={{ borderBottom: "1px solid var(--d-line)" }}
+          <li
+            key={s.tag}
+            className="fc-season flex items-center justify-between gap-5 px-5 py-5 md:flex-col md:items-start md:px-5 md:pb-9 md:pt-8"
+            style={{ background: i % 2 ? LIGHT : DARK }}
+          >
+            <h3
+              className="fc-word shrink-0 text-[42px] md:rotate-180 md:text-[clamp(72px,8.6vw,148px)] md:[writing-mode:vertical-rl]"
+              style={{ ...FAT, lineHeight: 0.9 }}
             >
-              <div className="flex items-baseline gap-5">
-                <span className="text-[13px] font-semibold tracking-[0.1em]" style={{ color: "var(--d-accent)" }}>
-                  0{i + 1}
-                </span>
-                <span className="text-[17px] font-semibold md:text-[19px]" style={{ color: "var(--d-fg)" }}>
-                  {s.tag}
-                </span>
-              </div>
-              <span className="text-[15px]" style={{ color: "var(--d-body)" }}>
-                {s.caption}
+              {s.tag}
+            </h3>
+            <p className="max-w-[20ch] text-right text-[16px] font-medium leading-[1.35] md:text-left md:text-[17px]">{s.caption}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Questions() {
+  return (
+    <section className="grid gap-10 px-5 py-16 md:grid-cols-12 md:px-10 md:py-24">
+      <h2 className="text-[clamp(50px,6.2vw,104px)] md:col-span-5" style={{ ...FAT, color: "var(--d-accent)" }}>
+        <Lines lines={["Over the", "fence"]} />
+      </h2>
+      <div className="grid gap-3 md:col-span-7">
+        {FAQ.map((f, i) => (
+          <details key={f.q} className="fc-faq bg-white" style={{ borderRadius: "var(--d-radius)" }} open={i === 1}>
+            <summary className={`flex min-h-[68px] items-center justify-between gap-6 px-6 py-3 text-[20px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[23px] ${FOCUS}`} style={{ color: "var(--d-fg)" }}>
+              {f.q}
+              <span aria-hidden className="fc-plus text-[30px] leading-none" style={{ color: "var(--d-accent)" }}>
+                +
               </span>
-            </div>
-          </Rise>
+            </summary>
+            <p className="max-w-[60ch] px-6 pb-6 text-[17px] leading-[1.55]">{f.a}</p>
+          </details>
         ))}
       </div>
-    </Section>
+    </section>
+  );
+}
+
+function ContactClose() {
+  return (
+    <section id="freshcut-contact" className={ANCHOR_SCROLL_CLASS} style={{ background: SUN, color: DEEP }}>
+      <div id="contact" className="grid gap-10 px-5 pb-14 pt-16 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16 md:pt-20">
+        <h2 className="text-[clamp(60px,10.6vw,182px)] md:col-span-12" style={FAT}>
+          <Lines lines={["Get your price", "tonight."]} />
+        </h2>
+        <p className="max-w-[42ch] text-[19px] font-medium leading-[1.5] md:col-span-5 md:pt-3">
+          Text a photo of your yard and your address, or just call. You&apos;ll have a real price the same day. No
+          contracts, no pressure.
+        </p>
+        <div className="flex flex-col items-start gap-3 md:col-span-7 md:pl-8">
+          <a href={TEL} className={`fc-link whitespace-nowrap text-[clamp(44px,6.2vw,104px)] tabular-nums ${FOCUS}`} style={{ ...FAT, lineHeight: 1 }}>
+            {PHONE}
+          </a>
+          <a href={`mailto:${EMAIL}`} className={`fc-link inline-flex min-h-[44px] items-center text-[20px] font-bold ${FOCUS}`}>
+            {EMAIL}
+          </a>
+          <div className="mt-3">
+            <Btn href={SMS} tone="deep">
+              Text a photo
+            </Btn>
+          </div>
+        </div>
+      </div>
+      <footer className="flex flex-col gap-4 px-5 py-8 text-[16px] leading-[1.5] md:flex-row md:items-center md:justify-between md:px-10 md:pr-28" style={{ background: DEEP, color: "#DDF0C4" }}>
+        <p>
+          {NAME}, South Shore, Nassau County, NY.
+          <br />
+          Mon to Sat, 7am to 5pm. Fully insured.
+        </p>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 font-semibold">
+          {NAV.map(([label, href]) => (
+            <a key={href} href={href} className={`fc-link inline-flex min-h-[44px] items-center ${FOCUS}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </footer>
+    </section>
   );
 }
 
 export function LawnCareDemo({ tier = "basic" }: { tier?: Tier }) {
   return (
     <DemoShell accent={ACCENT} theme={THEME}>
-      <DemoHeader name={NAME} phone={PHONE} quoteLabel="Free quote" contactId="freshcut-contact" />
-      {tier === "premium" && (
+      <style>{FC_CSS}</style>
+      <Nav over={tier !== "premium"} />
+      {tier === "premium" ? (
         <LawnCareScrollHero
           eyebrow="Lawn care · Nassau County"
           line1="Your lawn,"
           line2="handled."
-          subline="Weekly mowing, cleanups, and edging for homes on the South Shore. No contracts, no voicemail tag. Text a photo, get a price."
+          subline="Weekly mowing, cleanups and edging on the South Shore. Same crew every week, no contracts."
           cta="Get a free quote"
           contactId="freshcut-contact"
         />
+      ) : (
+        <Hero />
       )}
-      <StickyScene image={firstLawnCareImage} priority={tier !== "premium"}>
-        {tier !== "premium" && (
-          <DemoHero
-            pinned
-            heroImage={firstLawnCareImage}
-            eyebrow="Lawn care · Nassau County"
-            line1="Your lawn,"
-            line2="handled."
-            sub="Weekly mowing, cleanups, and edging for homes on the South Shore. No contracts, no voicemail tag. Text a photo, get a price."
-            primaryCta="Get a free quote"
-            phone={PHONE}
-            mediaLabel="HERO — fresh-cut lawn"
-          />
-        )}
-        <SceneBlock>
-          <StickyReveal>
-            <div id="about" className={ANCHOR_SCROLL_CLASS}>
-              <Intro
-                eyebrow="Who we are"
-                line1="Show up."
-                line2="Cut it right."
-                paragraphs={[
-                  "Lawn care isn't complicated. It's whether the crew shows up, does it right, and you never have to chase them. That's the whole job.",
-                  "Fresh Cut runs a tight weekly route with the same crew, a firm price up front, and no contract to trap you if we don't earn it.",
-                ]}
-                badges={[
-                  ["Mowing to fertilizing", "Full season"],
-                  ["Same crew every week", "Consistent"],
-                  ["No contracts", "Skip anytime"],
-                  ["Fully insured", "Quotes same day"],
-                ]}
-              />
-            </div>
-          </StickyReveal>
-        </SceneBlock>
-      </StickyScene>
-      {/* Marquee lives as its own band, outside the pinned hero image, so it
-          never rides over the photo (was nested in the StickyScene stack). */}
-      <div
-        style={{ background: "var(--d-bg)", borderTop: "1px solid var(--d-line)", borderBottom: "1px solid var(--d-line)" }}
-        className="py-6"
-      >
+      <MowScene />
+      <Plans />
+      <Estimate />
+      <div className="fc-mq" style={{ background: "#DDF0C4" }}>
         <DemoMarquee terms={["Mowing", "Cleanups", "Edging", "Mulch", "Fertilizing"]} />
       </div>
-      <div id="services" className={ANCHOR_SCROLL_CLASS}>
-        <PlanCards />
-      </div>
-      <EstimateWidget />
-      <div id="work" className={ANCHOR_SCROLL_CLASS}>
-        <SeasonList />
-      </div>
-      <Faq
-        eyebrow="Questions"
-        line1="What neighbors"
-        line2="usually ask."
-        items={FAQ}
-      />
-      <div id="freshcut-contact" className={ANCHOR_SCROLL_CLASS}>
-        <Contact
-          eyebrow="Free quote"
-          line1="Get your quote"
-          line2="tonight."
-          copy="Text a photo of your yard, call, or fill out the form. We reply the same day with a real price. No contracts, no pressure."
-          phone={PHONE}
-          email="hello@freshcut.demo"
-          location="South Shore, Nassau County, NY"
-          serviceLabel="What you need"
-          serviceOptions={["Basic Mow", "Full Care", "Seasonal", "Mulch & edging", "One-time cleanup", "Not sure yet"]}
-          propertyTypes={["Residential", "Commercial"]}
-        />
-      </div>
-      <CtaBand
-        line1="Ready for a clean cut?"
-        line2="Text us a photo."
-        cta="Get a free quote"
-        phone={PHONE}
-      />
-      <DemoFooter
-        name={NAME}
-        descriptor="Weekly mowing, cleanups, and lawn care with the same crew, no contracts."
-        area="Serving the South Shore of Nassau County"
-        services={["Weekly mowing", "Spring & fall cleanups", "Mulch & edging", "Fertilizing & weed control"]}
-        phone={PHONE}
-        email="hello@freshcut.demo"
-        location="South Shore, Nassau County, NY"
-        hours="Mon–Sat, 7am–5pm"
-        strip="Fully Insured · No Contracts · Same-Day Quotes"
-        contactId="freshcut-contact"
-      />
+      <Seasons />
+      <Questions />
+      <ContactClose />
       <MobileStickyCta phone={PHONE} bookLabel="Get a quote" contactId="freshcut-contact" />
+      <VilasCredit />
     </DemoShell>
   );
 }

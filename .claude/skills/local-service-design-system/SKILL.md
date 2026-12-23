@@ -19,6 +19,9 @@ description: >
   uses its own separate bone palette + the Syne display face, never used on demos.
 ---
 
+> **2026-12-23:** the demos were rebuilt with separate art direction per niche. The shared section blueprint (§6) and palettes (§13) below are history; see CLAUDE.md §6.9 and the demo files. Honesty, copy and accessibility rules still apply.
+
+
 # Local-Service Demo Design System ("the Axel's / Sallem look")
 
 > **Update 2026-09-27 (overnight demo rebuild — supersedes the "no AI images" rule below for this pass).**
