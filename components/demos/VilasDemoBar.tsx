@@ -18,11 +18,10 @@ import SquishSwitch from "@/components/SquishSwitch";
 
 export type Tier = "basic" | "premium";
 
-// The bar is `sticky` (in normal document flow), so it already reserves its
-// own height — DemoRoute must NOT add extra top padding on top of it (that
-// used to double up into a dead, wrongly-colored strip between this bar and
-// each demo's own header; see git history). Nothing to offset by anymore.
-export const DEMO_BAR_OFFSET_CLASS = "";
+// The bar is `sticky` and takes 44px of flow. The demo is pulled up under it so
+// each hero runs to the top edge of the screen with the pill floating over it.
+// Every demo header therefore starts with about 76px of top padding.
+export const DEMO_BAR_OFFSET_CLASS = "-mt-11";
 
 export function VilasDemoBar({
   slug,

@@ -597,3 +597,15 @@ html:has(.demo-shell) {
   border-color: var(--color-accent);
   background: var(--color-accent);
 }
+
+/* Style demos: motion kit (components/demos/motion.tsx) */
+.dm-pinned { height: calc(var(--len) * 100svh); }
+.dm-mask { display: block; overflow: hidden; padding: 0.08em 0.06em 0.16em; margin: -0.08em -0.06em -0.16em; }
+.dm-line { display: block; transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms); }
+.dm-lines[data-state="wait"] .dm-line { transform: translateY(115%); transition: none; }
+.dm-lines[data-load] .dm-line { animation: dm-rise 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+@keyframes dm-rise { from { transform: translateY(115%); } }
+@media (prefers-reduced-motion: reduce) {
+  .dm-pinned { height: 100svh; --p: var(--still) !important; }
+  .dm-lines .dm-line { animation: none !important; transition: none; transform: none; }
+}
