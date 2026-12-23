@@ -23,6 +23,7 @@ export const runtime = "nodejs";
 // (Hobby is capped at 60s regardless of this value) — screenshotting several
 // sites in one run can take a while if a site is slow to load.
 export const maxDuration = 60;
+const SETTLE_MS = 3500;
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -108,7 +109,8 @@ export async function GET(req: Request) {
       args: chromium.args,
       executablePath: await chromium.executablePath(),
       headless: true,
-      defaultViewport: { width: 1440, height: 900 },
+      // 2x, because these fill most of a retina screen in ClientSites.tsx.
+      defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 2 },
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -127,10 +129,16 @@ export async function GET(req: Request) {
   const dateKey = captureDateKey(now);
 
   try {
-    for (const site of targets) {
-      const page = await browser.newPage();
+    // Two at a time: the settle wait would push a one-by-one run past maxDuration.
+    const chrome = browser;
+    const capture = async (site: Site) => {
+      const page = await chrome.newPage();
       try {
         await page.goto(site.url, { waitUntil: "networkidle2", timeout: 20_000 });
+        // Load animations and counters are still running when the network goes
+        // quiet; shooting then catches a half-faded page.
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await new Promise((done) => setTimeout(done, SETTLE_MS));
         // Viewport screenshot, not full-page — "crop to the hero" per spec.
         const bytes = (await page.screenshot({ type: "png" })) as Buffer;
         await uploadPng(`${site.id}/${dateKey}.png`, bytes);
@@ -143,6 +151,9 @@ export async function GET(req: Request) {
       } finally {
         await page.close().catch(() => {});
       }
+    };
+    for (let i = 0; i < targets.length; i += 2) {
+      await Promise.all(targets.slice(i, i + 2).map(capture));
     }
   } finally {
     await browser.close().catch(() => {});

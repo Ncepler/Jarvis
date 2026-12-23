@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
   "crons": [
-    { "path": "/api/capture-sites", "schedule": "0 8 * * *" }
+    { "path": "/api/capture-sites", "schedule": "0 17 * * *" }
   ]
 }
