@@ -1,32 +1,23 @@
-# HANDOFF — updated 2026-12-22 (homepage conversion pass)
+# HANDOFF — updated 2026-12-23 (template rebuild)
 
-## Homepage conversion pass (on the branch, not on main)
-- Fixed: every SectionHeading and the closing CTA headline stayed hidden
-  (`whileInView` sat on the span clipped by its own mask). Observe the h2.
-  `main` still has this bug.
-- Hero has price line + "Start a project" / "See the work" (HeroActions.tsx).
-  Phone hero is now bone, not dark.
-- Order: Marquee → Gallery → ClientSites → Services → HowItWorks → Math →
-  Pricing → SEO → FAQ → About → chat → closing. WorkNote removed.
-- Tier cards show everything (no hover reveal) and link /start?tier=…
-- Phone gallery: all strips labelled, in colour. Sticky CTA is a bottom bar.
-- Verified: tsc, lint, build, Playwright screenshots. NOT verified: real
-  phone, ClientSites (no Supabase env here).
-- Next: shorten /start step 1 (email, two choices, 7 more fields).
+## Where things are
+- `main` (live) = f5f05a9: homepage conversion pass, revamp, WorkZoom depth
+  zoom, and the old hotel slider for client sites.
+- Branch only, waiting for Noah's go-ahead: ClientSites redesign, all nine
+  demo rebuilds, better client-site captures.
 
-## Design revamp (on top of the pass above, branch only)
-- Marquee replaced by WorkStrip.tsx (demo screenshots under an 82svh hero).
-- Pricing is scannable rows; HowItWorks five columns; FAQ two columns with the
-  chat beside it (moved out of page.tsx); closing CTA is the one dark band.
-- Gallery in colour, taller; section padding py-28.
-- Noah has NOT approved moving this to main.
-
-## Work section depth zoom (branch only; replaces strip + accordion below)
-- `components/sections/WorkZoom.tsx` (parallax skill's PortfolioZoomHero):
-  300svh sticky depth grid that dives into one style; thumbnails switch it.
-  WorkStrip, Gallery and AccordionGallery are deleted.
-- Verified in Chromium at 1440 and 390, plus reduced motion. NOT verified:
-  real phone or Safari scroll smoothness. Noah has not approved main.
+## Template rebuild (2026-12-23, branch only)
+- All nine demos have their own art direction (CLAUDE.md §6.9). Motion kit:
+  `components/demos/motion.tsx`. Demos now run under the floating pill
+  (`DEMO_BAR_OFFSET_CLASS = "-mt-11"`), so demo navs need ~76px top padding.
+- Florist cut-outs (`public/demos/florist/cut-*.webp`) were cut from the
+  florist hero video. Pale edges: light backgrounds only.
+- Premium heroes are unchanged (scroll videos). Barber and magician have no
+  video yet (premium shows a photo; `/premium/*` 404s are expected).
+- NOT verified: real phone, Safari. Sandbox Chromium can't play H.264.
+- Four Higgsfield images are generated but not downloaded (driveway from
+  above, striped lawn, kitchen, garden at dusk): the CDN host is blocked in
+  the cloud env, and the account hit a daily generation cap.
 
 ## Client sites section
 - `sections/ClientSites.tsx`: uneven staggered frames after Kopp's "invisible
@@ -37,19 +28,11 @@
 - Data problems for Noah: Jonah Shapiro Magic's capture is an "Under
   Construction" page; TRFox and PackPerfect descriptions don't match the sites
   (descriptions aren't shown any more).
+- `/api/capture-sites` now runs at 17:00 UTC, waits 3.5s for animations and
+  shoots at 2x, two sites at a time. UNVERIFIED until it runs on Vercel.
+- SporesRUs and NextGenRest have crowded menus at 1440px. Fix on those sites.
 
 ## Current state
-- **Fixed a real mobile bug in `VilasDemoBar`'s tier toggle**
-  (`components/SquishSwitch.jsx`): tapping it on a touch device flipped it
-  then immediately flipped back. Cause: `pointerup` set a `skipClick` guard
-  (to swallow the browser's trailing synthetic `click` after a tap) and
-  reset it on a `setTimeout(…, 0)`. On touch, that synthetic click can land
-  a full task later than the timeout, so the timeout cleared the guard
-  first, `click()` ran a second `commit()`, and it reverted. Fix: only
-  `click()` clears the flag now (no timer); `pointerdown` also clears it
-  defensively so a `pointercancel` (which never gets a trailing click)
-  can't leave it stuck. Verified with a real Playwright touch `tap()`
-  against a built+served page — flips once, holds. `tsc`/`build` clean.
 - **Chat assistant add-on (the 3-session brief) is now fully done** —
   sessions 1 and 2 had already landed (different implementation than this
   session's first pass, done by a parallel session; same outcome: inline
