@@ -1,16 +1,20 @@
 # HANDOFF — updated 2026-12-23 (template rebuild)
 
 ## Where things are
-- `main` (live) = c899faa: demo rebuilds, ClientSites redesign, WorkZoom with
-  real captures of the demo homepages (`public/work/`).
-- Branch only, waiting for Noah's go-ahead: auto body leads WorkZoom, plus the
-  phone pass (chat docked in the demo call bar, 16px fields, demo heroes that
-  fit a 390x664 screen, add-on cards that stay open once opened).
+- `main` (live) = ca0e3dd: demo rebuilds, ClientSites redesign, WorkZoom led by
+  the auto body site, phone pass.
+- Branch only, waiting for Noah's go-ahead: "Out in the world" shows the
+  redesigned client landing pages (`public/client-sites/`, `LOCAL` in
+  `lib/clientSites.ts`). A newer daily capture (17:00 UTC) replaces each one.
+- SporesRUs is pinned to its shipped capture until its header is fixed (white
+  menu on a white bar at the top of the page). Then drop `pin`.
+- TRFox still has a manual `screenshot_url` (September). Once this is live,
+  clear that column so the daily run can shoot its current homepage. Old value:
+  client-site-captures/58fc840a-2f91-4586-9473-d494ecd77cee/vilastrfoxhero.png
 - After changing a demo's hero, rerun `scripts/capture-demos.mjs` (usage at the
   top of the file; it takes slugs and one view name).
-- "Out in the world" images refresh daily at 17:00 UTC. TRFox has a manual
-  `screenshot_url`, so it won't update until that is cleared.
-- PackPerfect and TRFox redesigns are on branches in their repos, not live.
+- TRFox's inner page redesign (b2075c1) isn't live or on any branch: its branch
+  was moved back to a September commit. It's still a Vercel preview.
 
 ## Template rebuild (2026-12-23, branch only)
 - All nine demos have their own art direction (CLAUDE.md §6.9). Motion kit:
