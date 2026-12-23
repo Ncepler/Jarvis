@@ -548,6 +548,7 @@ export const templateByKey = (key: string) =>
 // its entry file.
 const SHARED_DEMO_FILES = [
   "components/demos/system.tsx",
+  "components/demos/motion.tsx",
   "components/demos/PremiumHeroMedia.tsx",
   "components/demos/VilasDemoBar.tsx",
   "lib/heroConcepts.ts",
