@@ -146,7 +146,7 @@ export function DoTheMath() {
                         onClick={() => stepMpm(-1)}
                         disabled={mpm <= MPM_MIN}
                         aria-label="One fewer per month"
-                        className="press flex h-9 w-9 items-center justify-center rounded-sm border border-line text-xl leading-none text-ink transition-colors hover:border-accent disabled:opacity-30 disabled:hover:border-line"
+                        className="press flex h-11 w-11 items-center justify-center rounded-sm border border-line text-xl leading-none text-ink transition-colors hover:border-accent disabled:opacity-30 disabled:hover:border-line"
                       >
                         −
                       </button>
@@ -161,7 +161,7 @@ export function DoTheMath() {
                         onClick={() => stepMpm(1)}
                         disabled={mpm >= MPM_MAX}
                         aria-label="One more per month"
-                        className="press flex h-9 w-9 items-center justify-center rounded-sm border border-line text-xl leading-none text-ink transition-colors hover:border-accent disabled:opacity-30 disabled:hover:border-line"
+                        className="press flex h-11 w-11 items-center justify-center rounded-sm border border-line text-xl leading-none text-ink transition-colors hover:border-accent disabled:opacity-30 disabled:hover:border-line"
                       >
                         +
                       </button>

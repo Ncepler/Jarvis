@@ -112,7 +112,9 @@ function AddOnCard({ addon }: { addon: Addon }) {
   const reduced = useReducedMotion();
   const canHover = useCanHover();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.7 });
+  // `once`: opening makes the card taller than the screen, so a live check
+  // would close it again and jolt the page while scrolling.
+  const inView = useInView(ref, { amount: 0.6, once: true });
   const [hovered, setHovered] = useState(false);
   // mobile has no hover: cards open as they scroll into view, tap overrides
   const [tapped, setTapped] = useState<boolean | null>(null);

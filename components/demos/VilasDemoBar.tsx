@@ -23,6 +23,20 @@ export type Tier = "basic" | "premium";
 // Every demo header therefore starts with about 76px of top padding.
 export const DEMO_BAR_OFFSET_CLASS = "-mt-11";
 
+// One line on desktop; on phones the monthly sits under the build price.
+function Price({ build, monthly }: { build: string; monthly: string }) {
+  return (
+    <span className="flex flex-col items-center whitespace-nowrap leading-[1.15] sm:flex-row sm:gap-[1ch]">
+      <span>{build}</span>
+      <span>
+        <span className="max-sm:hidden">+ </span>
+        <span className="sm:hidden">+</span>
+        {monthly}
+      </span>
+    </span>
+  );
+}
+
 export function VilasDemoBar({
   slug,
   tier,
@@ -63,9 +77,9 @@ export function VilasDemoBar({
         `}</style>
       )}
       <div
-        className="mx-auto grid h-11 max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full border border-line/70 px-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-8px_rgba(0,0,0,0.12)] md:px-6"
+        className="mx-auto grid h-11 max-w-[900px] grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full border border-line/70 pl-4 pr-1.5 sm:gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-8px_rgba(0,0,0,0.12)] md:px-6"
         style={{
-          background: "color-mix(in srgb, var(--color-surface) 72%, transparent)",
+          background: "color-mix(in srgb, var(--color-surface) 92%, transparent)",
           backdropFilter: "blur(20px) saturate(180%)",
           WebkitBackdropFilter: "blur(20px) saturate(180%)",
         }}
@@ -75,7 +89,7 @@ export function VilasDemoBar({
         <div className="flex items-center gap-3">
           <Link
             href="/#work"
-            className="press whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.06em] text-muted transition-colors duration-150 hover:text-ink sm:text-[13px]"
+            className="press flex min-h-11 items-center whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.06em] text-muted transition-colors duration-150 hover:text-ink sm:text-[13px]"
             aria-label={`Exit to the ${SITE.name} gallery`}
           >
             ← Exit
@@ -91,11 +105,11 @@ export function VilasDemoBar({
             visual language. */}
         <div className="flex items-center justify-center gap-2.5 sm:gap-3">
           <span
-            className={`text-[11px] font-mono transition-opacity duration-200 sm:text-[13px] ${
+            className={`text-[12px] font-mono transition-opacity duration-200 sm:text-[13px] ${
               isPremium ? "font-normal text-muted opacity-50" : "font-semibold text-ink opacity-100"
             }`}
           >
-            $300 + $50/mo
+            <Price build="$300" monthly="$50/mo" />
           </span>
           <SquishSwitch
             id="vilas-tier-switch"
@@ -110,11 +124,11 @@ export function VilasDemoBar({
             className="shrink-0"
           />
           <span
-            className={`text-[11px] font-mono transition-opacity duration-200 sm:text-[13px] ${
+            className={`text-[12px] font-mono transition-opacity duration-200 sm:text-[13px] ${
               isPremium ? "font-semibold text-ink opacity-100" : "font-normal text-muted opacity-50"
             } ${nudge ? "vilas-bar-nudge" : ""}`}
           >
-            $500 + $80/mo
+            <Price build="$500" monthly="$80/mo" />
           </span>
         </div>
 
@@ -122,9 +136,9 @@ export function VilasDemoBar({
         <div className="flex items-center justify-end">
           <Link
             href={`/start?style=${slug}&tier=${tier}`}
-            className="press whitespace-nowrap rounded-full bg-accent px-3.5 py-2 text-[12px] font-semibold text-surface transition-opacity duration-200 hover:opacity-90 sm:px-4 sm:text-[13px]"
+            className="press flex h-9 items-center whitespace-nowrap rounded-full bg-accent px-4 text-[12px] font-semibold text-surface transition-opacity duration-200 hover:opacity-90 sm:px-4 sm:text-[13px]"
           >
-            Start<span className="max-[400px]:sr-only"> with this style</span>
+            Start<span className="max-sm:sr-only">&nbsp;with this style</span>
           </Link>
         </div>
       </div>

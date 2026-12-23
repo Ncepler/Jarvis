@@ -377,6 +377,7 @@ const CSS = `
 .ev-figure-back { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .ev-name { font-size: 39vw; line-height: .8; top: 30svh; padding-inline: 14px; color: ${IVORY}; }
 .ev-name .dm-lines:last-child { text-align: right; margin-top: 17svh; }
+@media (max-width: 767px) and (max-height: 760px) { .ev-name { top: 156px; } .ev-name .dm-lines:last-child { margin-top: 96px; } }
 @media (min-width: 768px) {
   .ev-figure { --fh: 128svh; top: 0; }
   .ev-name { font-size: min(17.6vw, 36svh); display: flex; justify-content: space-between; top: 50svh; padding-inline: 2.2vw; }

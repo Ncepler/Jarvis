@@ -556,7 +556,7 @@ const CSS = `
 .wf-d .dm-mask { padding-bottom: .26em; margin-bottom: -.26em; }
 .wf-word { font-family: var(--d-display); font-weight: 560; letter-spacing: -0.055em; font-size: 23vw; line-height: .8; padding-top: 8px; color: ${WINE}; }
 .wf-word .dm-mask { padding-bottom: .1em; margin-bottom: -.1em; }
-.wf-hero-bq { width: min(108vw, 60svh); max-width: none; margin-top: -6.5vw; }
+.wf-hero-bq { width: min(108vw, 60svh, max(250px, 100svh - 376px)); max-width: none; margin-top: -6.5vw; }
 @media (min-width: 768px) {
   .wf-word { font-size: 23.4vw; margin-top: -1vw; }
   .wf-hero-bq { width: min(56vw, 78svh); margin-top: -8.4vw; margin-bottom: -4svh; }

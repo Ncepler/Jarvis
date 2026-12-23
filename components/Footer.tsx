@@ -33,7 +33,7 @@ const WHAT_WE_DO_ICONS = [
 // depend on TBD brand fields (email, Instagram) only render once they exist.
 export function Footer() {
   return (
-    <footer className="border-t border-line px-6 py-16 text-sm md:px-10">
+    <footer className="border-t border-line px-6 pb-28 pt-16 text-sm md:px-10 md:pb-16">
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <span className="flex items-center gap-2.5">

@@ -639,7 +639,21 @@ html:has(.demo-shell) {
   .dm-lines .dm-line { animation: none !important; transition: none; transform: none; }
 }
 /* The demo chat button steps up when a demo's bottom call bar slides in. */
-.chat-launch { transition: translate 240ms cubic-bezier(0.32, 0.72, 0, 1); }
+.chat-launch { transition: translate 240ms cubic-bezier(0.32, 0.72, 0, 1), visibility 240ms; }
 @media (max-width: 767px) {
-  body:has(.d-sticky-cta[data-shown="true"]) .chat-launch { translate: 0 -3.25rem; }
+  /* Phones: chat sits in the call bar and comes and goes with it, so it
+     never covers a demo's text. */
+  .d-sticky-cells { padding-right: 4rem; background: var(--d-bg) !important; }
+  .d-sticky-cells > * { box-shadow: 1px 0 0 var(--d-line); }
+  body:has(.d-sticky-cta) .chat-launch {
+    right: 0.625rem;
+    bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.75rem;
+    box-shadow: none;
+  }
+  body:has(.d-sticky-cta[data-shown="false"]) .chat-launch { translate: 0 5rem; visibility: hidden; }
+  /* iOS zooms the page when a focused field is under 16px. */
+  input, select, textarea { font-size: 1rem !important; }
 }

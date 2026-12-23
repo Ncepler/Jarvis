@@ -180,11 +180,22 @@ function Bubble({
   );
 }
 
-function ChatHeader({ title }: { title: string }) {
+function ChatHeader({ title, onClose }: { title: string; onClose?: () => void }) {
   return (
     <div className="flex shrink-0 items-center gap-2.5 border-b border-line px-4 py-3.5">
       <span className="h-2 w-2 shrink-0 rounded-full bg-accent-2" aria-hidden="true" />
       <span className="text-sm font-semibold text-ink">{title}</span>
+      {/* phones: the sheet covers the launch button, so it closes from here */}
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+          className="press -my-2.5 -mr-2 ml-auto flex h-11 w-11 items-center justify-center text-ink sm:hidden"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -196,7 +207,8 @@ function ChatBody({
   phone,
   apiUrl,
   panel,
-}: ChatAssistantProps & { panel?: boolean }) {
+  onClose,
+}: ChatAssistantProps & { panel?: boolean; onClose?: () => void }) {
   const { messages, pending, streaming, limited, remaining, send } = useChat({
     siteSlug,
     apiUrl,
@@ -231,7 +243,7 @@ function ChatBody({
 
   return (
     <div className={`flex flex-col ${panel ? "h-full" : "h-[460px]"} bg-surface`}>
-      <ChatHeader title={title ?? `${businessName} assistant`} />
+      <ChatHeader title={title ?? `${businessName} assistant`} onClose={onClose} />
 
       <div
         ref={listRef}
@@ -286,7 +298,7 @@ function ChatBody({
                 rows={1}
                 placeholder="Type a message"
                 aria-label="Message"
-                className="max-h-24 flex-1 resize-none rounded-3xl border border-line bg-bg px-4 py-2.5 text-sm text-ink outline-none focus-visible:border-ink"
+                className="max-h-24 min-w-0 flex-1 resize-none rounded-3xl border border-line bg-bg px-4 py-2.5 text-sm text-ink outline-none focus-visible:border-ink"
               />
               <button
                 type="submit"
@@ -354,13 +366,13 @@ function FloatingChat(props: ChatAssistantProps) {
             ref={dialogRef}
             role="dialog"
             aria-label={`Chat with ${props.title ?? props.businessName}`}
-            className="fixed inset-x-0 bottom-0 z-50 h-[70vh] w-full overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl sm:bottom-24 sm:right-8 sm:left-auto sm:h-[520px] sm:w-[380px] sm:rounded-2xl"
+            className="fixed inset-x-0 bottom-0 z-50 h-[70dvh] w-full overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl sm:bottom-24 sm:right-8 sm:left-auto sm:h-[520px] sm:w-[380px] sm:rounded-2xl"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
             animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: EASE }}
           >
-            <ChatBody {...props} panel />
+            <ChatBody {...props} panel onClose={() => setOpen(false)} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -2050,7 +2050,7 @@ export function MobileStickyCta({
       aria-hidden={!shown}
       style={{ borderColor: "var(--d-line)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="grid grid-cols-2 gap-px" style={{ background: "var(--d-line)" }}>
+      <div className="d-sticky-cells grid grid-cols-2 gap-px" style={{ background: "var(--d-line)" }}>
         <a
           href={`tel:${tel}`}
           className="d-press d-no-select flex items-center justify-center py-4 text-[14px] font-semibold"

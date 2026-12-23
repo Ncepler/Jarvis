@@ -169,7 +169,7 @@ function Nav({ light }: { light?: boolean }) {
 function Hero() {
   return (
     <Drift className="relative h-[100svh] min-h-[660px] overflow-hidden md:max-h-[1080px]" style={{ background: PLASTER }}>
-      <div className="reno-open absolute right-0 top-[184px] h-[46%] w-[88%] overflow-hidden md:top-0 md:h-[88%] md:w-[51%]">
+      <div className="reno-open absolute right-0 top-[184px] h-[min(46%,calc(100%-440px))] w-[88%] overflow-hidden md:top-0 md:h-[88%] md:w-[51%]">
         <div className="absolute inset-0" style={{ transform: "translate3d(0, calc(var(--v) * 12%), 0) scale(1.02)" }}>
           <Image
             src="/previews/renovation3.5.webp"
@@ -195,7 +195,7 @@ function Hero() {
           <Image src="/previews/renovation3.1.webp" alt="Dark oak kitchen seen past a plaster wall" fill priority sizes="23vw" className="object-cover object-[75%_50%]" />
         </div>
       </div>
-      <div className="absolute inset-x-5 bottom-[84px] md:bottom-12 md:left-12 md:right-auto md:w-[25%]">
+      <div className="absolute inset-x-5 bottom-[clamp(28px,calc(100svh-700px),84px)] md:bottom-12 md:left-12 md:right-auto md:w-[25%]">
         <p className="max-w-[32ch] text-[18px] leading-[1.5]" style={{ color: INK }}>
           Kitchens, baths, additions and whole homes across the North Shore. One crew, start to finish.
         </p>

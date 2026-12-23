@@ -22,10 +22,8 @@ const EXTRA = [
   "powerwash-wide-1", "bakery-wide-2", "florist-wide-2", "landscaping-wide-2",
 ].map((n) => ({ url: `/work/${n}.webp` }));
 
-// The flower shop leads.
-const STYLES = [...stylePickerEntries].sort(
-  (a, b) => Number(b.slug === "demo-florist") - Number(a.slug === "demo-florist"),
-);
+// The first entry is the one the scroll lands on (auto body, `order: 0`).
+const STYLES = stylePickerEntries;
 // Opening screens and inner sections, alternating. Phones show phone captures.
 const POOL: Record<Variant, Photo[]> = {
   desktop: STYLES.flatMap((e, i) => (i ? [EXTRA[i], { url: e.screenshot }] : [EXTRA[i]])),

@@ -14,7 +14,7 @@ import type {
 } from "react";
 
 const base =
-  "w-full border-b bg-transparent pb-2 pt-1 text-ink transition-colors duration-200 placeholder:text-muted/60 focus:outline-none";
+  "w-full border-b max-md:min-h-11 bg-transparent pb-2 pt-1 text-ink transition-colors duration-200 placeholder:text-muted/60 focus:outline-none";
 
 export const fieldClass = `${base} border-line focus:border-ink`;
 export const inputClass = (error?: string) =>

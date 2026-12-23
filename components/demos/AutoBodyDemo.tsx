@@ -168,7 +168,7 @@ function Hero() {
       {[false, true].map((cutout) => (
         <div
           key={String(cutout)}
-          className={`pointer-events-none absolute right-0 aspect-[4/3] w-[138vw] max-md:top-[23svh] md:bottom-[-3vh] md:w-[min(84vw,128svh)] ${cutout ? "" : "mix-blend-multiply"}`}
+          className={`pointer-events-none absolute right-0 aspect-[4/3] w-[min(138vw,max(65svh,340px))] max-md:top-[max(23svh,186px)] md:bottom-[-3vh] md:w-[min(84vw,128svh)] ${cutout ? "" : "mix-blend-multiply"}`}
           style={{
             transform: "translate3d(0, calc(var(--v) * -5vh), 0)",
             maskImage: cutout ? undefined : "linear-gradient(90deg, transparent, #000 26%)",
@@ -190,7 +190,7 @@ function Hero() {
           </div>
         </div>
       ))}
-      <div className="absolute inset-x-5 bottom-[84px] md:bottom-12 md:left-10 md:right-auto md:max-w-[25rem]">
+      <div className="absolute inset-x-5 bottom-[clamp(28px,calc(100svh-700px),84px)] md:bottom-12 md:left-10 md:right-auto md:max-w-[25rem]">
         <p className="text-[17px] leading-[1.45] md:text-[20px]" style={{ color: INK }}>
           Collision repair, refinishing and glass in Hicksville. We fix the car and handle the insurance claim.
         </p>
