@@ -1,10 +1,11 @@
 "use client";
 
-// The work section: a depth grid of demo photos that the scroll dives into,
-// landing full-bleed on one style. Adapted from the parallax skill's
-// PortfolioZoomHero. Each column sits at its own distance from one
-// perspective camera and each photo drifts inside its frame; tile sizes are
-// written in px so photos stay sharp.
+// The work section: a depth grid of our style sites that the scroll dives into,
+// landing on one real homepage with its name and buttons in a bar underneath,
+// so nothing covers the site itself. Adapted from the parallax skill's
+// PortfolioZoomHero. Each column sits at its own distance from one perspective
+// camera; tile sizes are written in px so captures stay sharp. Captures come
+// from scripts/capture-demos.mjs; rerun it when a demo's hero changes.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -12,20 +13,40 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { COPY } from "@/lib/site";
 import { stylePickerEntries } from "@/lib/projects";
 
+type Variant = "desktop" | "mobile";
 type Photo = { url: string };
 
+// Further down the same sites, so the grid shows whole websites.
 const EXTRA = [
-  "florist/hand-tie", "bakery/cake", "landscaping/patio-night", "powerwash/driveway-after",
-  "florist/wedding-table", "bakery/the-case", "barber/shop", "landscaping/patio-day",
-  "renovation/kitchen-traditional", "magician/cards", "florist/market-bunch", "bakery/bakehouse-bench",
-].map((n) => ({ url: `/demos/${n}.webp` }));
+  "barber-wide-1", "florist-wide-1", "autobody-wide-2", "renovation-wide-1", "magician-wide-1",
+  "powerwash-wide-1", "bakery-wide-2", "florist-wide-2", "landscaping-wide-2",
+].map((n) => ({ url: `/work/${n}.webp` }));
 
-// The flower shop leads: it fills a tall phone screen and a wide one equally.
+// The flower shop leads.
 const STYLES = [...stylePickerEntries].sort(
   (a, b) => Number(b.slug === "demo-florist") - Number(a.slug === "demo-florist"),
 );
-// Neighbouring tiles: the other photos first, then the style covers.
-const POOL: Photo[] = [...EXTRA, ...STYLES.map((e) => ({ url: e.screenshot }))];
+// Opening screens and inner sections, alternating. Phones show phone captures.
+const POOL: Record<Variant, Photo[]> = {
+  desktop: STYLES.flatMap((e, i) => (i ? [EXTRA[i], { url: e.screenshot }] : [EXTRA[i]])),
+  mobile: STYLES.slice(1).map((e) => ({ url: e.screenshotTall })),
+};
+// Height of the bar under the landed site. Matches .pz-bar in globals.css.
+const BAR: Record<Variant, number> = { desktop: 104, mobile: 176 };
+
+// Desktop captures by shape: [width / height, file suffix], narrowest first.
+const SHAPES: [number, string][] = [
+  [1536 / 990, "-990"],
+  [1536 / 848, ""],
+  [1536 / 768, "-768"],
+  [1536 / 690, "-690"],
+];
+// The widest shape that doesn't crop the sides of the landed frame.
+function pickShape() {
+  const aspect = window.innerWidth / (window.innerHeight - BAR.desktop);
+  if (aspect < 1.2) return "tall"; // upright tablets get the phone capture
+  return SHAPES.findLast(([a]) => a <= aspect * 1.03)?.[1] ?? SHAPES[0][1];
+}
 
 const D = 1000; // camera-to-grid distance; tile depths are multiples of it
 
@@ -39,21 +60,20 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
-type Variant = "desktop" | "mobile";
-
 const CONFIG: Record<
   Variant,
-  { cols: number; colW: number; gapX: number; gapY: number; rows: number; depths: number[]; phases: number[] }
+  { cols: number; colW: number; gapX: number; gapY: number; rows: number; aspect: number; depths: number[]; phases: number[] }
 > = {
   // colW/gaps are fractions of viewport width. Depths are distance from
   // the camera relative to the target column (1): the columns either
   // side of centre sit nearer, the outer ones farther.
   desktop: {
     cols: 5,
-    colW: 0.205,
-    gapX: 0.017,
-    gapY: 0.028,
-    rows: 8,
+    colW: 0.25,
+    gapX: 0.02,
+    gapY: 0.026,
+    rows: 10,
+    aspect: 848 / 1536,
     depths: [1.16, 0.9, 1, 0.86, 1.12],
     phases: [0.42, -0.31, 0, 0.27, -0.46],
   },
@@ -62,15 +82,12 @@ const CONFIG: Record<
     colW: 0.4,
     gapX: 0.035,
     gapY: 0.045,
-    rows: 12,
+    rows: 8,
+    aspect: 1.5,
     depths: [0.88, 1, 1.14],
     phases: [-0.36, 0, 0.3],
   },
 };
-
-// Height/width per tile, cycled per column so nothing lines up in rows.
-const ASPECTS = [0.64, 0.82, 0.62, 1.18, 0.7, 0.92, 0.6, 1.05, 0.75];
-const TARGET_ASPECT = 0.66;
 
 const ENTRANCE_MS = 1500;
 
@@ -103,6 +120,7 @@ type Geometry = {
   targetIndex: number;
   Sf: number;
   A: number;
+  bar: number;
 };
 
 function hash(a: number, b: number) {
@@ -111,19 +129,21 @@ function hash(a: number, b: number) {
 }
 
 function buildTiles(variant: Variant): TileDef[] {
-  const { cols, rows } = CONFIG[variant];
+  const { cols, rows, aspect } = CONFIG[variant];
+  const pool = POOL[variant];
+  const step = variant === "desktop" ? 4 : 3; // keeps repeats far apart
   const centre = (cols - 1) / 2;
   const targetRow = Math.floor(rows / 2);
   const tiles: TileDef[] = [];
   for (let col = 0; col < cols; col++) {
     for (let row = 0; row < rows; row++) {
       const isTarget = col === centre && row === targetRow;
-      const image = isTarget ? { url: STYLES[0].screenshot } : POOL[(col * 8 + row * 5) % POOL.length];
+      const image = isTarget ? { url: STYLES[0].screenshot } : pool[(col * step + row) % pool.length];
       tiles.push({
         key: `${col}-${row}`,
         col,
         row,
-        aspect: isTarget ? TARGET_ASPECT : ASPECTS[(row + col * 4) % ASPECTS.length],
+        aspect,
         image,
         isTarget,
       });
@@ -185,12 +205,13 @@ function measure(variant: Variant, defs: TileDef[], W: number, H: number): Geome
   });
 
   const t = tiles[targetIndex];
-  return { W, H, tiles, targetIndex, Sf: W / t.restW, A: H * 0.34 };
+  return { W, H, tiles, targetIndex, Sf: W / t.restW, A: H * 0.34, bar: BAR[variant] };
 }
 
 export function WorkZoom() {
   const [variant, setVariant] = useState<Variant>("desktop");
   const [reduced, setReduced] = useState(false);
+  const [shape, setShape] = useState("");
   const [landed, setLanded] = useState(false);
   const [everLanded, setEverLanded] = useState(false);
   const [active, setActive] = useState(0);
@@ -213,15 +234,34 @@ export function WorkZoom() {
     const sync = () => {
       setVariant(mq.matches ? "desktop" : "mobile");
       setReduced(rm.matches);
+      setShape(pickShape());
     };
     sync();
     mq.addEventListener("change", sync);
     rm.addEventListener("change", sync);
+    window.addEventListener("resize", sync);
     return () => {
       mq.removeEventListener("change", sync);
       rm.removeEventListener("change", sync);
+      window.removeEventListener("resize", sync);
     };
   }, []);
+
+  // Reduced motion has no scroll loop, so watch the still version instead.
+  useEffect(() => {
+    if (!reduced) return;
+    const root = document.documentElement;
+    const io = new IntersectionObserver(
+      ([entry]) => root.toggleAttribute("data-work-landed", entry.isIntersecting),
+      { threshold: 0.6 },
+    );
+    const el = document.getElementById("work");
+    if (el) io.observe(el);
+    return () => {
+      io.disconnect();
+      root.removeAttribute("data-work-landed");
+    };
+  }, [reduced]);
 
   useEffect(() => {
     if (reduced || defs.length === 0) return;
@@ -253,7 +293,8 @@ export function WorkZoom() {
     };
 
     const render = (now: number) => {
-      const { W, H, tiles, targetIndex, Sf, A } = geo;
+      const { W, H, tiles, targetIndex, Sf, A, bar } = geo;
+      const landH = H - bar;
       const elapsed = start ? now - start : 0;
 
       // Dive progress: starts after a little scroll, lands with a
@@ -289,10 +330,10 @@ export function WorkZoom() {
         }
         const k = D / Zr;
         const cx = W / 2 + (t.wx - camX) * k;
-        const cy = H / 2 + (t.wy + offY(t) - camY) * k;
+        const cy = H / 2 + (t.wy + offY(t) - camY) * k - (isTarget ? (bar / 2) * m : 0);
         const fw = t.ww * k;
         let fh = t.wh * k;
-        if (isTarget) fh *= lerp(1, H / (t.restH * Sf), m);
+        if (isTarget) fh *= lerp(1, landH / (t.restH * Sf), m);
 
         if (cx + fw / 2 < -60 || cx - fw / 2 > W + 60 || cy + fh / 2 < -60 || cy - fh / 2 > H + 60) {
           el.style.visibility = "hidden";
@@ -315,17 +356,17 @@ export function WorkZoom() {
           // and starting a little zoomed in so the frame opens up faster
           // than the photo grows -- the reveal from the reference.
           const bw = (W * s) / Sf;
-          const bh = (H * s) / Sf;
+          const bh = (landH * s) / Sf;
           const cover = Math.max(fw / bw, fh / bh);
-          const kk = Math.max(cover, lerp(1.24, 1, easeOutCubic(e)));
+          const kk = Math.max(cover, lerp(1.08, 1, easeOutCubic(e)));
           iw = bw * kk;
           ih = bh * kk;
           pull = 1 - e;
           el.style.opacity = "1";
           shade.style.opacity = (t.shade * (1 - e)).toFixed(3);
         } else {
-          iw = fw * 1.16;
-          ih = fh * 1.32;
+          iw = fw * 1.06;
+          ih = fh * 1.06;
           el.style.opacity = others.toFixed(3);
           shade.style.opacity = Math.min(0.75, t.shade + e * 0.35).toFixed(3);
         }
@@ -359,6 +400,8 @@ export function WorkZoom() {
       last = now;
 
       const rect = section.getBoundingClientRect();
+      const covered = landedRef.current && rect.bottom > window.innerHeight * 0.6;
+      document.documentElement.toggleAttribute("data-work-landed", covered);
       if (!start && rect.top < window.innerHeight * 0.6) start = now;
       const total = Math.max(1, rect.height - stage.clientHeight);
       const p = clamp(-rect.top / total);
@@ -388,6 +431,7 @@ export function WorkZoom() {
 
     return () => {
       cancelAnimationFrame(raf);
+      document.documentElement.removeAttribute("data-work-landed");
       io.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
@@ -396,43 +440,53 @@ export function WorkZoom() {
 
   const style = STYLES[active];
 
+  const tab = landed || reduced ? 0 : -1;
+
   const landing = (
     <>
-      <div className="pz-landing-scrim" />
-      <div className="pz-title">
-        <h3 className="font-display text-title leading-[1.02]">{style.label}</h3>
-        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href={style.route} tabIndex={landed || reduced ? 0 : -1} className="pz-btn pz-btn-solid press">
+      {/* the site itself opens the style too; the button below is the keyboard path */}
+      <Link href={style.route} tabIndex={-1} aria-hidden="true" className="pz-open" />
+      <div className="pz-bar">
+        <h3 className="pz-name font-display">{style.label}</h3>
+        <div className="pz-actions">
+          <Link href={style.route} tabIndex={tab} className="pz-btn pz-btn-solid press">
             View this style
           </Link>
-          <Link href={`/start?style=${style.slug}`} tabIndex={landed || reduced ? 0 : -1} className="pz-btn press">
+          <Link href={`/start?style=${style.slug}`} tabIndex={tab} className="pz-btn press">
             Start with this style
           </Link>
         </div>
-      </div>
-      <div className="pz-thumbs" role="group" aria-label="Pick a style">
-        {STYLES.map((e, i) => (
-          <button
-            key={e.slug}
-            type="button"
-            className="pz-thumb"
-            tabIndex={landed || reduced ? 0 : -1}
-            aria-label={e.label}
-            aria-current={i === active}
-            onClick={() => setActive(i)}
-          >
-            <Image src={e.screenshot} alt="" fill sizes="64px" className="object-cover" />
-          </button>
-        ))}
+        <div className="pz-thumbs" role="group" aria-label="Pick a style">
+          {STYLES.map((e, i) => (
+            <button
+              key={e.slug}
+              type="button"
+              className="pz-thumb"
+              tabIndex={tab}
+              aria-label={e.label}
+              aria-current={i === active}
+              onClick={() => setActive(i)}
+            >
+              <Image src={e.screenshot} alt="" fill sizes="96px" className="object-cover" />
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
 
-  // the landing photo; the other styles mount once reached so they crossfade
+  // the landed homepage; the other styles mount once reached so they crossfade
   const photos = STYLES.map((e, i) =>
-    i === 0 || i === active || everLanded ? (
+    i === 0 || i === active || everLanded || reduced ? (
       <div key={e.slug} className={`pz-fadeimg ${i === active ? "" : "is-off"}`} style={{ opacity: i === active ? 1 : 0 }}>
-        <Image src={e.screenshot} alt={`${e.label} website style`} fill quality={90} sizes="100vw" className="object-cover" />
+        <Image
+          src={variant === "desktop" && shape !== "tall" ? e.screenshot.replace(".webp", `${shape}.webp`) : e.screenshotTall}
+          alt={i === active ? `The ${e.label} style's homepage` : ""}
+          fill
+          quality={90}
+          sizes="100vw"
+          className="object-cover object-top"
+        />
       </div>
     ) : null,
   );
@@ -443,7 +497,7 @@ export function WorkZoom() {
     return (
       <section id="work" aria-label={title} className="pz">
         <div className="relative h-[100svh] overflow-hidden">
-          {photos}
+          <div className="pz-still">{photos}</div>
           <div className="pz-landing is-live" style={{ opacity: 1 }}>
             {landing}
           </div>
@@ -476,7 +530,7 @@ export function WorkZoom() {
                 {d.isTarget ? (
                   photos
                 ) : (
-                  <Image src={d.image.url} alt="" fill sizes={variant === "desktop" ? "34vw" : "70vw"} className="object-cover" />
+                  <Image src={d.image.url} alt="" fill sizes={variant === "desktop" ? "34vw" : "60vw"} className="object-cover object-top" />
                 )}
               </div>
               <div

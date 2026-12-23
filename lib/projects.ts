@@ -20,7 +20,7 @@ export type Project = {
   category: string; // small tag above the card title (Axel "Recent work" style)
   caption: string; // one-line description under the card title
   url: string; // live site — empty until the demo is deployed
-  screenshot: string; // /public/work/<slug>.webp — 16:10, supplied by Noah
+  screenshot: string; // real capture of the opening screen, from scripts/capture-demos.mjs
   screenshotFull: string; // full-length homepage capture, last-resort fallback
   preview: string; // /previews/<slug>.html — mirrored homepage served from our origin
   order: number; // card position; lower = earlier
@@ -38,7 +38,7 @@ export const projects: Project[] = [
     category: "Renovation & remodeling",
     caption: "A full contractor build — dark, photographic, editorial.",
     url: "",
-    screenshot: "/previews/firstRenovationImage.webp",
+    screenshot: "/work/renovation-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 1,
@@ -51,7 +51,7 @@ export const projects: Project[] = [
     category: "Landscaping",
     caption: "A design-build studio, shown at full scale.",
     url: "",
-    screenshot: "/demos/landscaping/patio-day.webp",
+    screenshot: "/work/landscaping-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 2,
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     category: "Power washing",
     caption: "Before and after up top, booking right behind it.",
     url: "",
-    screenshot: "/demos/powerwash/hero.webp",
+    screenshot: "/work/powerwash-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 3,
@@ -77,7 +77,7 @@ export const projects: Project[] = [
     category: "Florist",
     caption: "Seasonal and shoppable, built to feel handmade.",
     url: "",
-    screenshot: "/previews/firstFloristImage.webp",
+    screenshot: "/work/florist-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 4,
@@ -90,7 +90,7 @@ export const projects: Project[] = [
     category: "Lawn care",
     caption: "A quote-first layout for steady route work.",
     url: "",
-    screenshot: "/demos/lawncare/hero-lawn.webp",
+    screenshot: "/work/lawncare-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 5,
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     category: "Bakery",
     caption: "Menu and hours that get people through the door.",
     url: "",
-    screenshot: "/previews/firstBakeryImage.webp",
+    screenshot: "/work/bakery-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 6,
@@ -116,7 +116,7 @@ export const projects: Project[] = [
     category: "Barbershop",
     caption: "Book a chair in two taps, day or night.",
     url: "",
-    screenshot: "/previews/firstBarberImage.webp",
+    screenshot: "/work/barber-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 7,
@@ -129,7 +129,7 @@ export const projects: Project[] = [
     category: "Auto body & collision",
     caption: "Damage map, live paint match, drag-to-reveal repairs.",
     url: "",
-    screenshot: "/previews/car1.6.webp",
+    screenshot: "/work/autobody-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 0,
@@ -142,9 +142,7 @@ export const projects: Project[] = [
     category: "Entertainer",
     caption: "The theatrical outlier — cards, embers, a booking form.",
     url: "",
-    // Real photo now exists (2026-09-27 photo pass) — the theatrical
-    // portrait used in the demo's own About section.
-    screenshot: "/demos/magician/portrait.webp",
+    screenshot: "/work/magician-wide.webp",
     screenshotFull: "",
     preview: "",
     order: 8,
@@ -165,6 +163,7 @@ export type StylePickerEntry = {
   slug: string;
   label: string; // the business type a visitor recognizes ("Florist", "Auto body")
   screenshot: string;
+  screenshotTall: string; // phone capture
   route: string; // /demos/<slug>
 };
 
@@ -172,5 +171,6 @@ export const stylePickerEntries: StylePickerEntry[] = styleDemos.map((p) => ({
   slug: p.slug,
   label: p.name,
   screenshot: p.screenshot,
+  screenshotTall: p.screenshot.replace("-wide", "-tall"),
   route: `/demos/${p.slug}`,
 }));

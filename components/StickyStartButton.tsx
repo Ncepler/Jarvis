@@ -30,7 +30,7 @@ export function StickyStartButton() {
       href="/start"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`press fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 items-center justify-center bg-ink text-sm font-semibold text-bg shadow-sm transition-[opacity,transform] duration-200 ease-out-expo md:inset-x-auto md:bottom-auto md:right-8 md:top-6 md:h-10 md:px-5 ${
+      className={`sticky-start press fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 items-center justify-center bg-ink text-sm font-semibold text-bg shadow-sm transition-[opacity,transform] duration-200 ease-out-expo md:inset-x-auto md:bottom-auto md:right-8 md:top-6 md:h-10 md:px-5 ${
         visible
           ? "opacity-100"
           : "pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0"

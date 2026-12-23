@@ -160,7 +160,7 @@ function Hero() {
   return (
     <Drift className="relative isolate h-[100svh] min-h-[640px] overflow-hidden md:max-h-[1100px]" style={{ background: "var(--d-bg)" }}>
       <h1
-        className="absolute left-5 top-[124px] font-semibold leading-[0.8] tracking-[-0.065em] text-[27vw] md:left-8 md:top-[132px] md:text-[min(17.8vw,33svh)]"
+        className="absolute left-5 top-[124px] font-semibold leading-[0.8] tracking-[-0.065em] text-[27vw] md:left-8 md:top-[132px] md:text-[min(17.8vw,33svh,(100svh-370px)/1.8)]"
         style={{ color: INK, transform: "translate3d(0, calc(var(--v) * 22vh), 0)" }}
       >
         <Lines load lines={[<span key="a">Back to</span>, <span key="b" style={{ color: "#F2420A" }}>factory.</span>]} />

@@ -1,10 +1,11 @@
 # HANDOFF — updated 2026-12-23 (template rebuild)
 
 ## Where things are
-- `main` (live) = f5f05a9: homepage conversion pass, revamp, WorkZoom depth
-  zoom, and the old hotel slider for client sites.
-- Branch only, waiting for Noah's go-ahead: ClientSites redesign, all nine
-  demo rebuilds, better client-site captures.
+- `main` (live) = e0d43c8: all nine demo rebuilds, ClientSites redesign.
+- Branch only, waiting for Noah's go-ahead: WorkZoom shows real captures of
+  the demo homepages (`public/work/`) instead of stock photos. Name, buttons
+  and thumbnails sit in a bar under the site. After changing a demo's hero,
+  rerun `scripts/capture-demos.mjs` (usage at the top of the file).
 
 ## Template rebuild (2026-12-23, branch only)
 - All nine demos have their own art direction (CLAUDE.md §6.9). Motion kit:
