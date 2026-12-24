@@ -27,6 +27,7 @@ export type ClientSite = {
   style_name: string | null;
   description: string | null;
   image: { url: string; manual: boolean } | null;
+  phone: string | null; // phone-shaped capture
 };
 
 type Row = {
@@ -48,6 +49,18 @@ const LOCAL: Record<string, string> = {
   "c1cd4031-d867-4bf0-8d9e-21dd80967ef6": "sporesrus",
 };
 
+// The same sites on an iPhone, for the phone gallery and the phone hero. Unlike
+// the desktop captures these don't refresh daily: replace the file when a site's
+// first screen changes. A site with none falls back to its desktop capture.
+const PHONE: Record<string, string> = {
+  "095ee266-54eb-48ba-95cb-3e14101ceb9d": "packperfect",
+  "50c1ecb1-fc67-44bb-b8cf-ff4fa39b30bf": "vals",
+  "58fc840a-2f91-4586-9473-d494ecd77cee": "trfox",
+  "d30963c4-b763-49a6-9a0b-6846ebed21b1": "nextgenrest",
+  "c1cd4031-d867-4bf0-8d9e-21dd80967ef6": "sporesrus",
+  "dfcb7c58-09f5-40bf-83a5-539e03853fa4": "lecture",
+};
+
 const URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -64,7 +77,8 @@ function toClientSite(row: Row): ClientSite {
         const generated = capturedImageUrl(URL, row.id, captured_at);
         return generated ? { url: generated, manual: false } : null;
       })();
-  return { ...rest, image };
+  const phone = PHONE[row.id] ? `/client-sites/phone/${PHONE[row.id]}.webp` : null;
+  return { ...rest, image, phone };
 }
 
 export async function listClientSites(): Promise<ClientSite[]> {

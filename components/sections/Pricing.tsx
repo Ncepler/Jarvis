@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
@@ -19,17 +20,17 @@ export function Pricing() {
         />
 
         <Reveal delay={0.08}>
-          <dl className="border-t border-line">
+          <div className="border-t border-line">
             {COPY.pricing.rows.map((row) => (
-              <div
+              <Fold
                 key={row.term}
-                className="grid gap-2 border-b border-line py-6 sm:grid-cols-[11rem_1fr] sm:gap-6"
+                title={row.term}
+                className="border-b border-line md:grid md:grid-cols-[11rem_1fr] md:gap-6 md:py-6"
               >
-                <dt className="font-semibold">{row.term}</dt>
-                <dd className="leading-relaxed text-muted">{row.body}</dd>
-              </div>
+                <p className="pb-6 leading-relaxed text-muted md:pb-0">{row.body}</p>
+              </Fold>
             ))}
-          </dl>
+          </div>
         </Reveal>
       </div>
     </section>

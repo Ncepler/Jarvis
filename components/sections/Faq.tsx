@@ -76,7 +76,7 @@ export function Faq() {
       id="faq"
       className="border-t border-line px-6 py-24 md:px-10 md:py-28"
     >
-      <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[1fr_1.3fr] md:gap-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-14 md:grid-cols-[1fr_1.3fr] md:gap-16">
         <div>
           <SectionHeading
             eyebrow={COPY.faq.title}

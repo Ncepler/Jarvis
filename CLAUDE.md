@@ -173,6 +173,9 @@ Noah called the old demos stale: nine sites on one skeleton, photos under a haze
 - **Images:** Higgsfield images are allowed on demos (Noah, 2026-12-23). Never for client screenshots (§7).
 - `.claude/skills/local-service-design-system/SKILL.md` still governs honesty, copy and accessibility; its layout blueprint (§6) and per-niche palettes (§13) describe the old demos.
 
+#### 6.10 Phone layout (2026-12-24)
+Phones get their own hero, client gallery and menu (see `HANDOFF.md`). The hero shows real screens under the name, the client sites are a swipe row, and the menu is a bar at the bottom. Check phone changes at 320, 393 and 430px wide.
+
 ### 6.1 Hero
 - Full viewport, dark, type-led. The wordmark is huge and centered, one quiet positioning line + one CTA ("See the work" → `#work`). Everything around the reveal stays silent.
 - One subtle ambient layer max (slow gradient drift, grain, or canvas noise — pick one). No 3D, no particles in v1.

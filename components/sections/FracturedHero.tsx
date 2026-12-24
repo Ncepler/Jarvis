@@ -17,22 +17,14 @@
 // canvas.toDataURL) — same wordmark/tagline/fonts/colors as the interactive
 // version, just not the grid or the pointer effect.
 //
-// Mobile is different: it never touches the canvas bake OR the 3D grid at
-// all. The baked texture is COLS:ROWS (27:16, landscape) and was being
-// `object-cover`'d into a narrow portrait viewport, which crops almost the
-// whole image down to a sliver of the center — visitors were seeing "ILA"
-// and half a V/S instead of the wordmark. Mobile instead renders real,
-// reflowing HTML text (the `md:hidden` block below) — always present in the
-// DOM via a CSS breakpoint, not a JS decision, so there's no flash and no
-// aspect-ratio cropping at any width.
+// Phones never mount this: DesktopHero.tsx only loads it on wide screens.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SITE } from "@/lib/site";
-import { HeroActions } from "./HeroActions";
 
 // 16 rows, columns scaled to hold the original 12:7 ratio (round(16*12/7) =
-// 27) — desktop only; mobile/reduced-motion never mount this grid at all.
+// 27); reduced motion never mounts this grid at all.
 const ROWS = 16;
 const COLS = 27;
 const CELL = 1; // world units per grid cell
@@ -82,7 +74,6 @@ const SCENE_BG = "#1a1a1a";
 const TEX_CELL_PX = 128; // baked-texture resolution per grid cell
 // Same breakpoint components/demos/PremiumHeroMedia.tsx uses for its own
 // "should we even attempt an interactive canvas" decision.
-const MOBILE_QUERY = "(max-width: 767px)";
 
 type Home = { x: number; y: number; z: number };
 type TexOffset = { x: number; y: number };
@@ -390,11 +381,6 @@ export function FracturedHero() {
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
-      const mobile = window.matchMedia(MOBILE_QUERY).matches;
-      // Mobile renders the plain-text block below instead — skip the bake
-      // and the 3D grid entirely, no need to even touch fonts.ready for it.
-      if (mobile) return;
-
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -445,29 +431,8 @@ export function FracturedHero() {
         activeRef.current = false;
       }}
     >
-      {/* Mobile: real, reflowing text — no canvas bake, no WebGL, nothing
-          that can crop against an aspect ratio. Present via CSS breakpoint
-          (matches MOBILE_QUERY's 767px) so it's there from first paint. */}
-      <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-bg px-6 text-center md:hidden">
-        <p
-          className="text-ink"
-          style={{
-            fontFamily: "var(--font-wordmark)",
-            fontWeight: 500,
-            fontSize: "clamp(2.25rem, 11vw, 3.5rem)",
-            lineHeight: 1,
-          }}
-        >
-          {wordmark}
-        </p>
-        <p className="max-w-xs text-lg leading-snug text-muted">
-          {SITE.tagline}
-        </p>
-        <HeroActions className="mt-4" />
-      </div>
-
       {/* Desktop: the fractured grid, or its reduced-motion static fallback. */}
-      <div className="hidden h-full w-full md:block">
+      <div className="h-full w-full">
         {staticSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

@@ -657,3 +657,31 @@ html:has(.demo-shell) {
   /* iOS zooms the page when a focused field is under 16px. */
   input, select, textarea { font-size: 1rem !important; }
 }
+
+/* The phone screens in the hero: a dark rim that melts away as they join the wall */
+.pz-bezel {
+  position: absolute;
+  inset: 0;
+  border: 5px solid var(--color-ink);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.hero-line { animation: hero-line 900ms var(--ease-out-expo) both; }
+@keyframes hero-line { from { transform: translateY(105%); } }
+
+/* Fold.tsx: closed until tapped on phones, always open from md up */
+@media (max-width: 767px) {
+  .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 350ms var(--ease-out-expo), visibility 0s 350ms; }
+  .fold[data-open="true"] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  .fold-btn:active { color: var(--color-accent); }
+}
+
+/* Phone feel: our own press states instead of the browser's grey flash, and no
+   waiting to see if a tap is a double tap. */
+html { -webkit-tap-highlight-color: transparent; }
+a, button { touch-action: manipulation; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line { animation: none; }
+  .fold { transition: none; }
+}

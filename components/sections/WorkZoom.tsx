@@ -6,12 +6,17 @@
 // PortfolioZoomHero. Each column sits at its own distance from one perspective
 // camera; tile sizes are written in px so captures stay sharp. Captures come
 // from scripts/capture-demos.mjs; rerun it when a demo's hero changes.
+//
+// On phones this section is also the hero. The same tiles start as a fan of
+// phone screens under the name, spread into the wall as you scroll, and the
+// one in the middle is the one the camera lands on. One object, start to end.
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COPY } from "@/lib/site";
 import { stylePickerEntries } from "@/lib/projects";
+import { PhoneHeroText } from "./PhoneHeroText";
 
 type Variant = "desktop" | "mobile";
 type Photo = { url: string };
@@ -45,6 +50,19 @@ function pickShape() {
   if (aspect < 1.2) return "tall"; // upright tablets get the phone capture
   return SHAPES.findLast(([a]) => a <= aspect * 1.03)?.[1] ?? SHAPES[0][1];
 }
+
+// Phone hero: how much scroll (in screens) turns the fan into the wall.
+const LEAD: Record<Variant, number> = { desktop: 0, mobile: 0.9 };
+// The fan, by [column, row offset from the target]. x is in viewport widths from
+// centre, w is relative to the middle phone, drop in viewport widths.
+const FAN = [
+  { col: 1, row: 0, x: 0, w: 1, drop: 0, r: 0, lag: 0, z: 100 },
+  { col: 0, row: 0, x: -0.36, w: 0.84, drop: 0.13, r: -7, lag: 0.04, z: 60 },
+  { col: 2, row: 0, x: 0.36, w: 0.84, drop: 0.13, r: 7, lag: 0.08, z: 59 },
+  { col: 0, row: 1, x: -0.62, w: 0.7, drop: 0.32, r: -13, lag: 0.12, z: 50 },
+  { col: 2, row: -1, x: 0.62, w: 0.7, drop: 0.32, r: 13, lag: 0.16, z: 49 },
+];
+const FAN_ASPECT = 1.95;
 
 const D = 1000; // camera-to-grid distance; tile depths are multiples of it
 
@@ -96,6 +114,7 @@ type TileDef = {
   aspect: number;
   image: Photo;
   isTarget: boolean;
+  fan: number; // index into FAN, or -1
 };
 
 type TileGeo = {
@@ -119,6 +138,8 @@ type Geometry = {
   Sf: number;
   A: number;
   bar: number;
+  fanW: number; // middle phone in the hero
+  fanTop: number;
 };
 
 function hash(a: number, b: number) {
@@ -126,17 +147,23 @@ function hash(a: number, b: number) {
   return x - Math.floor(x);
 }
 
-function buildTiles(variant: Variant): TileDef[] {
+function buildTiles(variant: Variant, clients: Photo[]): TileDef[] {
   const { cols, rows, aspect } = CONFIG[variant];
-  const pool = POOL[variant];
-  const step = variant === "desktop" ? 4 : 3; // keeps repeats far apart
+  const phone = variant === "mobile";
+  // Phones mix in the client sites the fan isn't already showing.
+  const spare = clients.slice(FAN.length - 1);
+  const pool = phone ? POOL.mobile.flatMap((s, i) => (spare[i] ? [s, spare[i]] : [s])) : POOL[variant];
+  const step = phone ? 3 : 4; // keeps repeats far apart
   const centre = (cols - 1) / 2;
   const targetRow = Math.floor(rows / 2);
   const tiles: TileDef[] = [];
   for (let col = 0; col < cols; col++) {
     for (let row = 0; row < rows; row++) {
       const isTarget = col === centre && row === targetRow;
-      const image = isTarget ? { url: STYLES[0].screenshot } : pool[(col * step + row) % pool.length];
+      const fan = phone ? FAN.findIndex((f) => f.col === col && f.row === row - targetRow) : -1;
+      const image = isTarget
+        ? { url: STYLES[0].screenshot }
+        : ((fan > 0 && clients[fan - 1]) || pool[(col * step + row) % pool.length]);
       tiles.push({
         key: `${col}-${row}`,
         col,
@@ -144,13 +171,14 @@ function buildTiles(variant: Variant): TileDef[] {
         aspect,
         image,
         isTarget,
+        fan,
       });
     }
   }
   return tiles;
 }
 
-function measure(variant: Variant, defs: TileDef[], W: number, H: number): Geometry {
+function measure(variant: Variant, defs: TileDef[], W: number, H: number, textBottom: number): Geometry {
   const cfg = CONFIG[variant];
   const centre = (cfg.cols - 1) / 2;
   const colW = W * cfg.colW;
@@ -203,25 +231,34 @@ function measure(variant: Variant, defs: TileDef[], W: number, H: number): Geome
   });
 
   const t = tiles[targetIndex];
-  return { W, H, tiles, targetIndex, Sf: W / t.restW, A: H * 0.34, bar: BAR[variant] };
+  // The middle phone fills what the hero text leaves, running off the bottom.
+  const fanTop = textBottom + 28;
+  const fanW = clamp((H - fanTop + 44) / FAN_ASPECT, W * 0.46, W * 0.6);
+  return { W, H, tiles, targetIndex, Sf: W / t.restW, A: H * 0.34, bar: BAR[variant], fanW, fanTop };
 }
 
-export function WorkZoom() {
-  const [variant, setVariant] = useState<Variant>("desktop");
+export function WorkZoom({ clients }: { clients: Photo[] }) {
+  // null until measured, so phones never download the desktop wall
+  const [variant, setVariant] = useState<Variant | null>(null);
   const [reduced, setReduced] = useState(false);
   const [shape, setShape] = useState("");
   const [landed, setLanded] = useState(false);
   const [everLanded, setEverLanded] = useState(false);
   const [active, setActive] = useState(0);
+  // phones load the hero's own screens first, then the rest of the wall
+  const [wall, setWall] = useState(false);
   const introRef = useRef<HTMLDivElement>(null);
 
-  const defs = useMemo(() => buildTiles(variant), [variant]);
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  const defs = useMemo(() => (variant ? buildTiles(variant, clients) : []), [variant, clients]);
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLDivElement | null)[]>([]);
   const shadeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const bezelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const landingRef = useRef<HTMLDivElement>(null);
   const loadbarRef = useRef<HTMLDivElement>(null);
   const landedRef = useRef(false);
@@ -245,6 +282,22 @@ export function WorkZoom() {
     };
   }, []);
 
+  useEffect(() => {
+    let timer = 0;
+    const go = () => {
+      timer = window.setTimeout(() => setWall(true), 600);
+    };
+    const now = () => setWall(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go);
+    window.addEventListener("scroll", now, { once: true, passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", go);
+      window.removeEventListener("scroll", now);
+    };
+  }, []);
+
   // Reduced motion has no scroll loop, so watch the still version instead.
   useEffect(() => {
     if (!reduced) return;
@@ -262,17 +315,22 @@ export function WorkZoom() {
   }, [reduced]);
 
   useEffect(() => {
-    if (reduced || defs.length === 0) return;
+    if (reduced || !variant || defs.length === 0) return;
     const section = sectionRef.current;
     const stage = stageRef.current;
     if (!section || !stage) return;
 
-    let geo = measure(variant, defs, stage.clientWidth, stage.clientHeight);
+    const lead = LEAD[variant];
+    const size = () =>
+      measure(variant, defs, stage.clientWidth, stage.clientHeight, heroRef.current?.offsetHeight ?? 0);
+    let geo = size();
+    let hp = lead ? 0 : 1; // phone hero progress: 0 = fan, 1 = wall
     let raf = 0;
     let last = performance.now();
     let start = 0; // set when the section is first reached
     let visible = true;
-    let pS = -1; // smoothed scroll progress; -1 = not yet initialised
+    let scrolled = -1; // smoothed scroll in screens; -1 = not yet initialised
+    let pS = 0; // the same, as progress through the dive
     let mx = 0;
     let my = 0;
     let mxS = 0;
@@ -281,9 +339,11 @@ export function WorkZoom() {
     let lastSig = "";
 
     const onResize = () => {
-      geo = measure(variant, defs, stage.clientWidth, stage.clientHeight);
+      geo = size();
       dirty = true;
     };
+    // the web font can change where the hero text ends
+    if (lead) document.fonts?.ready.then(onResize);
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       mx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -291,7 +351,7 @@ export function WorkZoom() {
     };
 
     const render = (now: number) => {
-      const { W, H, tiles, targetIndex, Sf, A, bar } = geo;
+      const { W, H, tiles, targetIndex, Sf, A, bar, fanW, fanTop } = geo;
       const landH = H - bar;
       const elapsed = start ? now - start : 0;
 
@@ -305,7 +365,7 @@ export function WorkZoom() {
       const Zc = target.Z - D / s;
 
       const entr = (t: TileGeo) =>
-        t.dir * H * 1.25 * (1 - easeOutExpo(clamp((elapsed - t.delay) / ENTRANCE_MS)));
+        lead ? 0 : t.dir * H * 1.25 * (1 - easeOutExpo(clamp((elapsed - t.delay) / ENTRANCE_MS)));
       const offY = (t: TileGeo) => t.dir * A * pS + entr(t);
 
       const eCam = easeInOutCubic(clamp(e * 1.12));
@@ -327,18 +387,48 @@ export function WorkZoom() {
           continue;
         }
         const k = D / Zr;
-        const cx = W / 2 + (t.wx - camX) * k;
-        const cy = H / 2 + (t.wy + offY(t) - camY) * k - (isTarget ? (bar / 2) * m : 0);
-        const fw = t.ww * k;
+        let cx = W / 2 + (t.wx - camX) * k;
+        let cy = H / 2 + (t.wy + offY(t) - camY) * k - (isTarget ? (bar / 2) * m : 0);
+        let fw = t.ww * k;
         let fh = t.wh * k;
         if (isTarget) fh *= lerp(1, landH / (t.restH * Sf), m);
+
+        // Phone hero: `u` runs from the tile's place in the fan to its place in
+        // the wall. Tiles outside the fan rise in from below the screen.
+        let u = 1;
+        let rot = 0;
+        if (hp < 1) {
+          const f = FAN[defs[i].fan];
+          if (f) {
+            u = smooth(f.lag, 1, hp);
+            const w = fanW * f.w;
+            const h = w * FAN_ASPECT;
+            const order = defs[i].fan;
+            const rise = H * 0.8 * (1 - easeOutExpo(clamp((elapsed - 120 - order * 90) / 1500)));
+            const bob = Math.sin(now / 1500 + order * 1.7) * 5;
+            cx = lerp(W / 2 + f.x * W, cx, u);
+            cy = lerp(fanTop + f.drop * W + h / 2 + bob, cy, u) + rise * (1 - u);
+            fw = lerp(w, fw, u);
+            fh = lerp(h, fh, u);
+            rot = f.r * (1 - u);
+          } else {
+            u = smooth(0.15 + hash(defs[i].col, defs[i].row) * 0.2, 1, hp);
+            // only the tiles the wall will show; the rest stay off screen
+            if (cy > -fh / 2) cy += (H * 1.1 - Math.min(cy, H * 0.8) + fh) * (1 - u);
+          }
+        }
 
         if (cx + fw / 2 < -60 || cx - fw / 2 > W + 60 || cy + fh / 2 < -60 || cy - fh / 2 > H + 60) {
           el.style.visibility = "hidden";
           continue;
         }
         el.style.visibility = "visible";
-        el.style.transform = `translate3d(${(cx - fw / 2).toFixed(2)}px, ${(cy - fh / 2).toFixed(2)}px, 0)`;
+        el.style.transform = `translate3d(${(cx - fw / 2).toFixed(2)}px, ${(cy - fh / 2).toFixed(2)}px, 0)${rot ? ` rotate(${rot.toFixed(2)}deg)` : ""}`;
+        const bezel = bezelRefs.current[i];
+        if (bezel) {
+          el.style.borderRadius = `${(26 * (1 - u)).toFixed(1)}px`;
+          bezel.style.opacity = (1 - u).toFixed(3);
+        }
         el.style.width = `${fw.toFixed(2)}px`;
         el.style.height = `${fh.toFixed(2)}px`;
 
@@ -368,6 +458,12 @@ export function WorkZoom() {
           el.style.opacity = others.toFixed(3);
           shade.style.opacity = Math.min(0.75, t.shade + e * 0.35).toFixed(3);
         }
+        if (bezelRefs.current[i] && u < 1) {
+          // in the fan each phone shows its whole screen, uncropped
+          iw = lerp(fw, iw, u);
+          ih = lerp(fh, ih, u);
+          shade.style.opacity = (t.shade * u).toFixed(3);
+        }
         const left = (fw - iw) / 2 + parX * ((iw - fw) / 2) * pull;
         const top = (fh - ih) / 2 + parY * ((ih - fh) / 2) * pull;
         box.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
@@ -376,7 +472,15 @@ export function WorkZoom() {
       }
 
       if (introRef.current) {
-        introRef.current.style.opacity = (1 - smooth(0.05, 0.17, pS)).toFixed(3);
+        const o = smooth(0.72, 0.98, hp) * (1 - smooth(0.05, 0.17, pS));
+        introRef.current.style.opacity = o.toFixed(3);
+        introRef.current.style.visibility = o < 0.02 ? "hidden" : "visible";
+      }
+      if (heroRef.current && lead) {
+        const o = 1 - smooth(0.12, 0.5, hp);
+        heroRef.current.style.opacity = o.toFixed(3);
+        heroRef.current.style.visibility = o < 0.02 ? "hidden" : "visible";
+        heroRef.current.style.transform = `translate3d(0, ${(-hp * H * 0.28).toFixed(1)}px, 0)`;
       }
       if (loadbarRef.current) {
         loadbarRef.current.style.transform = `scaleX(${smooth(0.8, 0.97, e).toFixed(4)})`;
@@ -401,16 +505,20 @@ export function WorkZoom() {
       const covered = landedRef.current && rect.bottom > window.innerHeight * 0.6;
       document.documentElement.toggleAttribute("data-work-landed", covered);
       if (!start && rect.top < window.innerHeight * 0.6) start = now;
-      const total = Math.max(1, rect.height - stage.clientHeight);
-      const p = clamp(-rect.top / total);
-      pS = pS < 0 ? p : pS + (p - pS) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(p - pS) < 0.0001) pS = p;
+      const screens = Math.max(0.01, rect.height / stage.clientHeight - 1);
+      const at = clamp(-rect.top / stage.clientHeight, 0, screens);
+      // touch scrolling is already smooth, so phones follow the finger closer
+      scrolled = scrolled < 0 ? at : scrolled + (at - scrolled) * (1 - Math.exp(-dt * (lead ? 14 : 7)));
+      if (Math.abs(at - scrolled) < 0.0002) scrolled = at;
+      if (lead) hp = clamp(scrolled / lead);
+      pS = clamp((scrolled - lead) / (screens - lead));
       mxS += (mx - mxS) * (1 - Math.exp(-dt * 3.5));
       myS += (my - myS) * (1 - Math.exp(-dt * 3.5));
 
       const entering = start > 0 && now - start < ENTRANCE_MS * 1.7 + 600;
-      const sig = `${pS.toFixed(5)}|${mxS.toFixed(4)}|${myS.toFixed(4)}`;
-      if (visible && (dirty || entering || sig !== lastSig)) {
+      const floating = hp < 0.98 && lead > 0;
+      const sig = `${hp.toFixed(4)}|${pS.toFixed(5)}|${mxS.toFixed(4)}|${myS.toFixed(4)}`;
+      if (visible && (dirty || entering || floating || sig !== lastSig)) {
         render(now);
         lastSig = sig;
         dirty = false;
@@ -481,7 +589,8 @@ export function WorkZoom() {
           src={variant === "desktop" && shape !== "tall" ? e.screenshot.replace(".webp", `${shape}.webp`) : e.screenshotTall}
           alt={i === active ? `The ${e.label} style's homepage` : ""}
           fill
-          quality={90}
+          priority={i === 0 && variant === "mobile"}
+          quality={variant === "mobile" ? 75 : 90}
           sizes="100vw"
           className="object-cover object-top"
         />
@@ -493,8 +602,18 @@ export function WorkZoom() {
 
   if (reduced) {
     return (
-      <section id="work" aria-label={title} className="pz">
-        <div className="relative h-[100svh] overflow-hidden">
+      <section aria-label={title} className="pz relative">
+        <div id="top-phone" className="relative h-[100svh] overflow-hidden md:hidden">
+          <PhoneHeroText />
+          <div className="mx-auto mt-8 flex w-[116%] -translate-x-[7%] items-start justify-center gap-3">
+            {[clients[0]?.url ?? STYLES[1].screenshotTall, STYLES[0].screenshotTall, clients[1]?.url ?? STYLES[2].screenshotTall].map((src, i) => (
+              <div key={src} className={`relative aspect-[1/1.95] w-1/2 overflow-hidden rounded-[26px] border-[5px] border-ink ${i === 1 ? "" : "mt-12"}`}>
+                <Image src={src} alt="" fill sizes="50vw" className="object-cover object-top" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div id="work" className="relative h-[100svh] overflow-hidden">
           <div className="pz-still">{photos}</div>
           <div className="pz-landing is-live" style={{ opacity: 1 }}>
             {landing}
@@ -505,10 +624,15 @@ export function WorkZoom() {
   }
 
   return (
-    <section id="work" aria-label={title} ref={sectionRef} className="pz" style={{ height: "300svh" }}>
+    <section aria-label={title} ref={sectionRef} className="pz relative h-[390svh] md:h-[300svh]">
+      <div id="top-phone" className="pointer-events-none absolute inset-x-0 top-0 h-[60svh] md:hidden" />
+      <div id="work" className="pointer-events-none absolute inset-x-0 top-[90svh] h-px md:top-0" />
       <div ref={stageRef} className="pz-stage">
+        <div ref={heroRef} className="absolute inset-x-0 top-0 z-[150] md:hidden">
+          <PhoneHeroText />
+        </div>
         {defs.map((d, i) => {
-          const depthZ = CONFIG[variant].depths[d.col];
+          const depthZ = CONFIG[variant ?? "desktop"].depths[d.col];
           return (
             <div
               key={d.key}
@@ -517,7 +641,7 @@ export function WorkZoom() {
               }}
               className="pz-tile"
               aria-hidden={!d.isTarget}
-              style={{ visibility: "hidden", zIndex: d.isTarget ? 100 : Math.round((2 - depthZ) * 20) }}
+              style={{ visibility: "hidden", zIndex: d.isTarget ? 100 : (FAN[d.fan]?.z ?? Math.round((2 - depthZ) * 20)) }}
             >
               <div
                 ref={(el) => {
@@ -527,7 +651,7 @@ export function WorkZoom() {
               >
                 {d.isTarget ? (
                   photos
-                ) : (
+                ) : (variant === "desktop" || d.fan >= 0 || wall) && (
                   <Image src={d.image.url} alt="" fill sizes={variant === "desktop" ? "34vw" : "60vw"} className="object-cover object-top" />
                 )}
               </div>
@@ -538,11 +662,19 @@ export function WorkZoom() {
                 className="pz-shade"
                 style={{ opacity: 0 }}
               />
+              {d.fan >= 0 && (
+                <div
+                  ref={(el) => {
+                    bezelRefs.current[i] = el;
+                  }}
+                  className="pz-bezel"
+                />
+              )}
             </div>
           );
         })}
 
-        <div ref={introRef} className="pz-intro">
+        <div ref={introRef} className="pz-intro max-md:invisible">
           <h2 className="font-display text-title leading-[1.02]">
             <span className="block">{COPY.headings.gallery.a}</span>
             <span className="block text-muted">{COPY.headings.gallery.b}</span>

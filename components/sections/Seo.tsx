@@ -1,3 +1,4 @@
+import { Fold } from "@/components/Fold";
 import { Reveal } from "@/components/Reveal";
 import { COPY, SITE } from "@/lib/site";
 
@@ -6,11 +7,15 @@ import { COPY, SITE } from "@/lib/site";
 // ongoing monthly work), side by side on desktop, stacked on mobile.
 function Group({ heading, items }: { heading: string; items: readonly string[] }) {
   return (
-    <div>
-      <h3 className="font-mono text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">
-        {heading}
-      </h3>
-      <ul className="mt-6 flex flex-col divide-y divide-line border-t border-line">
+    <Fold
+      className="border-b border-line md:border-0"
+      title={
+        <h3 className="md:font-mono md:text-[13px] md:uppercase md:tracking-[0.16em] md:text-accent">
+          {heading}
+        </h3>
+      }
+    >
+      <ul className="flex flex-col divide-y divide-line border-t border-line md:mt-6">
         {items.map((item) => (
           <li
             key={item}
@@ -23,7 +28,7 @@ function Group({ heading, items }: { heading: string; items: readonly string[] }
           </li>
         ))}
       </ul>
-    </div>
+    </Fold>
   );
 }
 
@@ -38,7 +43,7 @@ export function Seo() {
           <p className="mt-6 max-w-2xl text-muted">{COPY.seo.intro}</p>
         </Reveal>
 
-        <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-16">
+        <div className="mt-10 grid border-t border-line md:mt-16 md:grid-cols-2 md:border-0 md:gap-16">
           <Reveal delay={0.14}>
             <Group heading={COPY.seo.launch.heading} items={COPY.seo.launch.items} />
           </Reveal>

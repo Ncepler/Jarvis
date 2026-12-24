@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import { AdminDemo } from "@/components/addons/AdminDemo";
 import { GiftBoxDemo } from "@/components/addons/GiftBoxDemo";
 import { Reveal } from "@/components/Reveal";
@@ -65,7 +65,7 @@ function PathCard({ path }: { path: (typeof PATHS)[number] }) {
 
   return (
     <div
-      className={`flex h-full flex-col border p-8 ${
+      className={`flex h-full flex-col border p-6 md:p-8 ${
         featured ? "border-accent bg-surface" : "border-line"
       }`}
     >
@@ -111,20 +111,15 @@ function AddOnDemo({ addon }: { addon: Addon }) {
 function AddOnCard({ addon }: { addon: Addon }) {
   const reduced = useReducedMotion();
   const canHover = useCanHover();
-  const ref = useRef<HTMLDivElement>(null);
-  // `once`: opening makes the card taller than the screen, so a live check
-  // would close it again and jolt the page while scrolling.
-  const inView = useInView(ref, { amount: 0.6, once: true });
   const [hovered, setHovered] = useState(false);
-  // mobile has no hover: cards open as they scroll into view, tap overrides
-  const [tapped, setTapped] = useState<boolean | null>(null);
+  // phones have no hover: tap to open
+  const [tapped, setTapped] = useState(false);
 
-  const expanded = canHover ? hovered : (tapped ?? inView);
+  const expanded = canHover ? hovered : tapped;
 
   return (
     <motion.div
-      ref={ref}
-      className="relative border border-line p-8"
+      className="relative border border-line p-6 md:p-8"
       onHoverStart={() => canHover && setHovered(true)}
       onHoverEnd={() => canHover && setHovered(false)}
     >
@@ -132,7 +127,7 @@ function AddOnCard({ addon }: { addon: Addon }) {
         type="button"
         aria-expanded={expanded}
         className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-left"
-        onClick={() => !canHover && setTapped((t) => !(t ?? inView))}
+        onClick={() => !canHover && setTapped((t) => !t)}
         onFocus={() => canHover && setHovered(true)}
         onBlur={() => canHover && setHovered(false)}
       >
@@ -162,7 +157,7 @@ function AddOnCard({ addon }: { addon: Addon }) {
           animate={{ opacity: expanded ? 1 : 0 }}
           transition={{
             duration: reduced ? 0.15 : 0.4,
-            delay: expanded && !reduced ? 0.75 : 0,
+            delay: expanded && !reduced ? (canHover ? 0.75 : 0.15) : 0,
             ease: EASE,
           }}
         >
@@ -212,7 +207,7 @@ export function Services() {
         <Reveal delay={0.1}>
           <p className="mt-6 max-w-md text-muted">{COPY.services.bridge}</p>
         </Reveal>
-        <div className="mt-16 grid gap-6 md:grid-cols-3">
+        <div className="mt-10 grid gap-3 md:mt-16 md:grid-cols-3 md:gap-6">
           {PATHS.map((path, i) => (
             <Reveal key={path.key} delay={i * 0.07} className="h-full">
               <PathCard path={path} />
@@ -237,7 +232,7 @@ export function Services() {
               Add any of these to Basic or Premium. Premium waives the build
               fee on one: {WAIVER_NAMES}.
             </p>
-            <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+            <div className="mt-8 grid items-start gap-3 md:gap-6 md:grid-cols-2">
               {ADDONS.map((addon) => (
                 <AddOnCard key={addon.id} addon={addon} />
               ))}
