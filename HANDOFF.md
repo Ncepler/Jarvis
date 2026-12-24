@@ -1,7 +1,7 @@
 # HANDOFF — updated 2026-12-23 (template rebuild)
 
 
-## iPhone redesign (2026-12-24, on the branch, NOT on main until Noah approves the preview)
+## iPhone redesign (2026-12-24, live on main)
 - Phone hero lives in `WorkZoom.tsx` (`FAN`, `LEAD`): phone screens fan out under the name, spread into the wall, and the middle one is the one it lands on. `PhoneHeroText.tsx` has the words. Desktop hero is unchanged, but Three.js now only loads on wide screens (`DesktopHero.tsx`).
 - "Out in the world" stays as it was on main on every screen size. A swipe row was tried on phones and Noah turned it down.
 - Phone pictures (hero and wall only): `public/client-sites/phone/*.webp`, mapped in `lib/clientSites.ts`. They do NOT refresh with the daily capture. Shot from each site's live commit run locally; TRFox is a crop of its real desktop capture (its photos live in Blob storage).
@@ -38,7 +38,7 @@
 ## Client sites section
 - `sections/ClientSites.tsx`: uneven staggered frames after Kopp's "invisible
   page change" (drift by size, page scrolls in its frame, letters settle).
-  On the branch; main still has the first try, a hotel slider.
+  Live on main.
 - Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so previews show a
   saved copy of the published rows (`PREVIEW` in `lib/clientSites.ts`). The capture host is reachable from the "Jarvis" cloud env.
 - Data problems for Noah: Jonah Shapiro Magic's capture is an "Under
