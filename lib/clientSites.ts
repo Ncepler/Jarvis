@@ -64,6 +64,29 @@ const PHONE: Record<string, string> = {
 const URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+// Vercel previews don't hold the database key, so they show this copy of the
+// published rows (2026-12-24). Production always reads the table.
+const PREVIEW: Row[] = [
+  previewRow("095ee266-54eb-48ba-95cb-3e14101ceb9d", "PackPerfect", "https://packperfectinc.com"),
+  previewRow("50c1ecb1-fc67-44bb-b8cf-ff4fa39b30bf", "Val's Elegant Barbershop", "https://valsbarbershop.vercel.app", "Barbershop"),
+  previewRow("58fc840a-2f91-4586-9473-d494ecd77cee", "TRFox", "https://trfox.vercel.app"),
+  previewRow("d30963c4-b763-49a6-9a0b-6846ebed21b1", "NextGenRest", "https://nextgenrest.vercel.app"),
+  previewRow("c1cd4031-d867-4bf0-8d9e-21dd80967ef6", "SporesRUs", "https://sporesrus.vercel.app"),
+  previewRow("dfcb7c58-09f5-40bf-83a5-539e03853fa4", "Lecture Notes", "https://lecturenotes-seven.vercel.app"),
+];
+function previewRow(id: string, name: string, url: string, style?: string): Row {
+  return {
+    id,
+    name,
+    url,
+    build_type: style ? "style" : "custom",
+    style_name: style ?? null,
+    description: null,
+    screenshot_url: null,
+    captured_at: "2026-12-24T17:58:04.483Z",
+  };
+}
+
 function toClientSite(row: Row): ClientSite {
   const { screenshot_url, captured_at, ...rest } = row;
   const image = screenshot_url
@@ -82,7 +105,7 @@ function toClientSite(row: Row): ClientSite {
 }
 
 export async function listClientSites(): Promise<ClientSite[]> {
-  if (!URL || !KEY) return [];
+  if (!URL || !KEY) return process.env.VERCEL_ENV === "preview" ? PREVIEW.map(toClientSite) : [];
   try {
     const res = await fetch(
       `${URL}/rest/v1/client_sites?select=id,name,url,build_type,style_name,description,screenshot_url,captured_at` +

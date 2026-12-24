@@ -39,8 +39,8 @@
 - `sections/ClientSites.tsx`: uneven staggered frames after Kopp's "invisible
   page change" (drift by size, page scrolls in its frame, letters settle).
   On the branch; main still has the first try, a hotel slider.
-- Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so the section
-  is absent there. The capture host is reachable from the "Jarvis" cloud env.
+- Preview lacks SUPABASE_SERVICE_ROLE_KEY (Production only), so previews show a
+  saved copy of the published rows (`PREVIEW` in `lib/clientSites.ts`). The capture host is reachable from the "Jarvis" cloud env.
 - Data problems for Noah: Jonah Shapiro Magic's capture is an "Under
   Construction" page; TRFox and PackPerfect descriptions don't match the sites
   (descriptions aren't shown any more).
