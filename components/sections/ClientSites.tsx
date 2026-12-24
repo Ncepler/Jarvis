@@ -4,14 +4,13 @@
 // change" rows. Uneven frames, the smaller ones drift further than the page,
 // each page scrolls a little inside its frame, and names settle letter by
 // letter. No pinning and no dimmed full-screen photo: WorkZoom, right above,
-// already does both. Phones get a swipeable row instead (ClientRow.tsx).
+// already does both.
 // Renders nothing if nothing is published: the site never fabricates a client
 // (CLAUDE.md §7).
 
 import Image from "next/image";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ClientRow } from "@/components/sections/ClientRow";
 import { SectionHeading } from "@/components/SectionHeading";
 import { COPY } from "@/lib/site";
 import type { ClientSite } from "@/lib/clientSites";
@@ -90,7 +89,8 @@ function Site({ site, index }: { site: ClientSite; index: number }) {
   return (
     <li
       ref={ref}
-      className={slot.place}
+      // phones: full-bleed on alternating sides
+      className={`${index % 2 ? "-ml-6 mr-6" : "-mr-6 ml-6"} md:mx-0 ${slot.place}`}
     >
       <motion.div style={{ y: drift }}>
         <motion.a
@@ -116,14 +116,14 @@ function Site({ site, index }: { site: ClientSite; index: number }) {
                 src={site.image!.url}
                 alt={`The ${site.name} homepage`}
                 fill
-                sizes={`${slot.vw}vw`}
+                sizes={`(min-width: 768px) ${slot.vw}vw, 100vw`}
                 quality={90}
                 className="object-cover object-left-top"
               />
             </motion.div>
           </motion.div>
 
-          <div className="mt-5">
+          <div className={`mt-5 ${index % 2 ? "pl-6 md:pl-0" : "pr-6 md:pr-0"}`}>
             <h3 className="font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.05] tracking-[-0.02em] text-ink">
               <Name text={site.name} still={still} />
             </h3>
@@ -151,9 +151,8 @@ export function ClientSites({ sites }: { sites: ClientSite[] }) {
   if (shown.length === 0) return null;
 
   return (
-    <section id="clients" className="overflow-x-clip pb-24 pt-24 md:px-10 md:pb-40 md:pt-32">
-      <ClientRow sites={shown} />
-      <div className="mx-auto hidden max-w-[1400px] gap-y-16 md:grid md:grid-cols-12 md:gap-x-6 md:gap-y-16">
+    <section id="clients" className="overflow-x-clip px-6 pb-28 pt-24 md:px-10 md:pb-40 md:pt-32">
+      <div className="mx-auto grid max-w-[1400px] gap-y-16 md:grid-cols-12 md:gap-x-6 md:gap-y-16">
         <SectionHeading
           className="text-balance md:col-start-1 md:col-end-6 md:row-start-1"
           eyebrow="Client sites"

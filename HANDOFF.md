@@ -3,8 +3,8 @@
 
 ## iPhone redesign (2026-12-24, on the branch, NOT on main until Noah approves the preview)
 - Phone hero lives in `WorkZoom.tsx` (`FAN`, `LEAD`): phone screens fan out under the name, spread into the wall, and the middle one is the one it lands on. `PhoneHeroText.tsx` has the words. Desktop hero is unchanged, but Three.js now only loads on wide screens (`DesktopHero.tsx`).
-- `ClientRow.tsx`: swipe row on phones, tap grows a card to full screen. Desktop keeps `ClientSites.tsx`.
-- Phone pictures: `public/client-sites/phone/*.webp`, mapped in `lib/clientSites.ts`. They do NOT refresh with the daily capture. Shot from each site's live commit run locally; TRFox is a crop of its real desktop capture (its photos live in Blob storage).
+- "Out in the world" stays as it was on main on every screen size. A swipe row was tried on phones and Noah turned it down.
+- Phone pictures (hero and wall only): `public/client-sites/phone/*.webp`, mapped in `lib/clientSites.ts`. They do NOT refresh with the daily capture. Shot from each site's live commit run locally; TRFox is a crop of its real desktop capture (its photos live in Blob storage).
 - `PhoneMenu.tsx` + `components/menu/`: bottom menu from the menu-navigations skill. Hidden on the hero, a landed style and the closing CTA (`data-bar`, `data-work-landed`).
 - `Fold.tsx` folds pricing and Google rows on phones. "How it works" is the dark band.
 - `#section` links go through `SmoothScroll.tsx`: plain hash links broke the Back button.
