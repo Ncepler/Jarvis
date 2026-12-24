@@ -41,17 +41,11 @@ type Row = {
 };
 
 // Captures of the live sites shipped with this repo, keyed by client_sites id.
-// Each one shows until the daily capture run stores something newer. `pin`
-// keeps it regardless: SporesRUs' menu is unreadable at the very top of its
-// page, so its capture is scrolled 82px. Drop the pin once that's fixed there.
-const TAKEN = "2026-12-23T14:50:00Z";
-const LOCAL: Record<string, { file: string; pin?: boolean }> = {
-  "095ee266-54eb-48ba-95cb-3e14101ceb9d": { file: "packperfect" },
-  "50c1ecb1-fc67-44bb-b8cf-ff4fa39b30bf": { file: "vals-barbershop" },
-  "58fc840a-2f91-4586-9473-d494ecd77cee": { file: "trfox" },
-  "d30963c4-b763-49a6-9a0b-6846ebed21b1": { file: "nextgenrest" },
-  "c1cd4031-d867-4bf0-8d9e-21dd80967ef6": { file: "sporesrus", pin: true },
-  "dfcb7c58-09f5-40bf-83a5-539e03853fa4": { file: "lecture-notes" },
+// Each one shows until the daily capture run stores something newer.
+const TAKEN = "2026-12-24T02:59:00Z";
+const LOCAL: Record<string, string> = {
+  "58fc840a-2f91-4586-9473-d494ecd77cee": "trfox",
+  "c1cd4031-d867-4bf0-8d9e-21dd80967ef6": "sporesrus",
 };
 
 const URL = process.env.SUPABASE_URL;
@@ -64,8 +58,8 @@ function toClientSite(row: Row): ClientSite {
     : (() => {
         const local = LOCAL[row.id];
         const stale = !row.captured_at || Date.parse(row.captured_at) < Date.parse(TAKEN);
-        if (local && (local.pin || stale)) {
-          return { url: `/client-sites/${local.file}.webp`, manual: false };
+        if (local && stale) {
+          return { url: `/client-sites/${local}.webp`, manual: false };
         }
         const generated = capturedImageUrl(URL, row.id, captured_at);
         return generated ? { url: generated, manual: false } : null;

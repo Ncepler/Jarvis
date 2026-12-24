@@ -117,6 +117,7 @@ function Site({ site, index }: { site: ClientSite; index: number }) {
                 alt={`The ${site.name} homepage`}
                 fill
                 sizes={`(min-width: 768px) ${slot.vw}vw, 100vw`}
+                quality={90}
                 className="object-cover object-left-top"
               />
             </motion.div>

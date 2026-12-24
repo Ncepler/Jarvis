@@ -3,12 +3,10 @@
 ## Where things are
 - `main` (live): demo rebuilds, ClientSites redesign, WorkZoom led by
   the auto body site, phone pass.
-- Also live: "Out in the world" shows the
-  redesigned client landing pages (`public/client-sites/`, `LOCAL` in
-  `lib/clientSites.ts`). A newer daily capture (17:00 UTC) replaces each one.
-- SporesRUs is pinned to its shipped capture until its header is fixed (white
-  menu on a white bar at the top of the page). Then drop `pin`.
-- TRFox keeps its manual `screenshot_url` picture (Noah, 2026-12-23). Leave it.
+- "Out in the world" uses the daily captures of the live sites (17:00 UTC).
+  `LOCAL` in `lib/clientSites.ts` holds newer shots of TRFox and SporesRUs
+  that show until the next run replaces them. No site has a manual picture now. TRFox's old one
+  is still in storage: `58fc840a-2f91-4586-9473-d494ecd77cee/vilastrfoxhero.png`.
 - After changing a demo's hero, rerun `scripts/capture-demos.mjs` (usage at the
   top of the file; it takes slugs and one view name).
 - TRFox's inner page redesign (b2075c1) isn't live or on any branch: its branch
