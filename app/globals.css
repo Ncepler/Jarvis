@@ -686,35 +686,24 @@ a, button { touch-action: manipulation; }
   .fold { transition: none; }
 }
 
-/* Curtain lift (components/Curtain.tsx). Timings follow Kopp's curtainLift:
-   words up, words away, the sheet in 1s, the name behind it in 1.1s. */
-.curtain { display: none; }
-html.curtain-on .curtain { display: block; position: fixed; inset: 0; z-index: 100; overflow: hidden; }
-.curtain-sheet { position: absolute; inset: 0; background: var(--color-line); animation: curtain-up 1000ms cubic-bezier(0.76, 0, 0.24, 1) 1450ms both; }
-.curtain-side { position: absolute; bottom: max(2rem, env(safe-area-inset-bottom)); left: 1.5rem; overflow: hidden; font-size: 0.875rem; color: var(--color-ink); }
-.curtain-side[data-side="1"] { left: auto; right: 1.5rem; }
-.curtain-side > span { display: block; animation: curtain-word-in 700ms var(--ease-out-expo) 250ms both, curtain-word-out 420ms var(--ease-out-expo) 1300ms forwards; }
-.curtain-side[data-side="1"] > span { animation-delay: 340ms, 1420ms; }
-/* same place and size as the phone hero's name (PhoneHeroText.tsx) */
-.curtain-mark { --top: clamp(1.5rem, 6svh, 3.5rem); position: absolute; inset-inline: 0; top: var(--top); text-align: center; font-size: clamp(2.75rem, 14.6vw, 4.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--color-ink);
-  animation: curtain-fade 700ms var(--ease-out-expo) both, curtain-mark 1100ms cubic-bezier(0.76, 0, 0.24, 1) 1490ms both; }
-@keyframes curtain-up { to { transform: translateY(-100%); } }
-@keyframes curtain-word-in { from { transform: translateY(110%); } }
-@keyframes curtain-word-out { to { transform: translateY(-110%); } }
-@keyframes curtain-fade { from { opacity: 0; } }
-@keyframes curtain-mark { from { transform: translateY(calc(50svh - var(--top) - 0.55em)); } to { transform: none; } }
+/* Gradient sweep (components/Opening.tsx). Timings follow Kopp's gradientSweep:
+   strips land, dark closes over in 850ms, then fades off the hero in 900ms. */
+@property --sweep { syntax: "<percentage>"; inherits: false; initial-value: 125%; }
+.opening { display: none; }
+html.opening-on .opening { display: block; position: fixed; inset: 0; z-index: 100; }
+.opening-sheet { position: absolute; inset: 0;
+  background: radial-gradient(75% 110% at 50% 0%, var(--color-bg) var(--sweep), var(--color-ink) calc(var(--sweep) + 75%));
+  animation: opening-sweep 850ms cubic-bezier(0.55, 0, 0.55, 1) 1020ms both, opening-out 900ms ease-in-out 1870ms forwards; }
+.opening-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font-size: clamp(2.75rem, 14vw, 4.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; color: var(--color-ink);
+  animation: opening-mark 720ms linear 1020ms forwards; }
+.opening-mark > p { animation: opening-strip 420ms var(--ease-out-expo) both; }
+.opening-mark > p + p { position: absolute; inset: 0; }
+@keyframes opening-strip { from { opacity: 0; transform: translateY(10px) scaleX(0.7); } }
+@keyframes opening-sweep { from { --sweep: 125%; } to { --sweep: -75%; } }
+@keyframes opening-out { to { opacity: 0; } }
+@keyframes opening-mark { 55% { opacity: 1; } to { opacity: 0; } }
 
-/* Under the curtain the hero waits: its name is the one arriving, and the rest
-   follows it in. */
-html.curtain-on .hero-line { animation: none; visibility: hidden; }
-html.curtain-on .hero-after { animation: hero-after 700ms var(--ease-out-expo) 2150ms both; }
+/* Under the sheet the hero holds its words until the dark starts to lift. */
+html.opening-on .hero-line { animation-delay: 1870ms; }
+html.opening-on .hero-after { animation: hero-after 700ms var(--ease-out-expo) 2000ms both; }
 @keyframes hero-after { from { opacity: 0; transform: translateY(1rem); } }
-
-/* Wide screens: the words sit either side of the name. The hero has its own big
-   name in the middle, so this one leaves with the sheet, only slower. */
-@media (min-width: 768px) {
-  .curtain-side { bottom: auto; top: calc(50% - 0.6em); left: 12vw; }
-  .curtain-side[data-side="1"] { right: 12vw; }
-  .curtain-mark { --top: 2rem; animation-name: curtain-fade, curtain-mark-wide; }
-  @keyframes curtain-mark-wide { from { transform: translateY(calc(50svh - var(--top) - 0.55em)); } to { transform: translateY(-50svh); } }
-}

@@ -1,9 +1,9 @@
 # HANDOFF — updated 2026-12-23 (template rebuild)
 
 
-## Curtain lift opening (2026-12-25, live on main)
-- `components/Curtain.tsx` + "Curtain lift" in `globals.css`: Kopp's curtain lift over the hero, nothing under it changed. About 2.6s, once per tab, skipped by tap/scroll/key, off for reduced motion, `#` links and no-JS.
-- On phones the curtain's name lands on `PhoneHeroText`'s name: same size and position, so change both together.
+## Opening: gradient sweep (2026-12-25, on the branch, waiting for Noah's OK)
+- `components/Opening.tsx` + "Gradient sweep" in `globals.css`, on top of the hero. About 2.8s, once per tab, skipped by tap/scroll/key, off for reduced motion, `#` links and no-JS.
+- main still has the curtain lift it replaces (went live, then Noah changed his mind).
 
 ## iPhone redesign (2026-12-24, live on main)
 - Phone hero lives in `WorkZoom.tsx` (`FAN`, `LEAD`): phone screens fan out under the name, spread into the wall, and the middle one is the one it lands on. `PhoneHeroText.tsx` has the words. Desktop hero is unchanged, but Three.js now only loads on wide screens (`DesktopHero.tsx`).
