@@ -1,4 +1,4 @@
-import { Opening } from "@/components/Opening";
+import { Curtain } from "@/components/Curtain";
 import type { Viewport } from "next";
 import { getImageProps } from "next/image";
 import { Footer } from "@/components/Footer";
@@ -52,7 +52,7 @@ export default async function Home() {
           fetchPriority="high"
         />
       ))}
-      <Opening />
+      <Curtain />
       <SmoothScroll />
       <PhoneMenu />
       <div id="site">
