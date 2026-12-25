@@ -85,6 +85,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
+      suppressHydrationWarning
       lang="en"
       className={`${inter.variable} ${syne.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}
     >

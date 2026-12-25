@@ -12,9 +12,9 @@ export function PhoneHeroText() {
       <p aria-hidden="true" className="overflow-hidden font-wordmark text-[clamp(2.75rem,14.6vw,4.5rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
         <span className="hero-line block">{`${SITE.brand.toUpperCase()}${dotted}`}</span>
       </p>
-      <p className="mt-2 text-[clamp(1rem,4.3vw,1.2rem)] leading-snug text-ink">{SITE.tagline}</p>
-      <p className="mx-auto mt-2 max-w-[18rem] text-balance text-sm leading-snug text-muted">{h.what}</p>
-      <div className="mt-5 grid grid-cols-2 gap-2.5">
+      <p className="hero-after mt-2 text-[clamp(1rem,4.3vw,1.2rem)] leading-snug text-ink">{SITE.tagline}</p>
+      <p className="hero-after mx-auto mt-2 max-w-[18rem] text-balance text-sm leading-snug text-muted">{h.what}</p>
+      <div className="hero-after mt-5 grid grid-cols-2 gap-2.5">
         <Link
           href="/start"
           className="press flex min-h-12 items-center justify-center bg-accent text-sm font-semibold text-surface"

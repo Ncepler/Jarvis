@@ -55,6 +55,8 @@ export const COPY = {
     clientSites: { a: "Out in the world.", b: "Real, and live right now." },
     pricing: { a: "Pricing.", b: "No surprises later." },
   },
+  // the word each side of the opening curtain
+  curtain: ["Web design", "Long Island"],
   hero: {
     what: "Websites for local businesses, from $300 + $50/month.",
     terms: "Half up front. The rest when you're happy with it.",
